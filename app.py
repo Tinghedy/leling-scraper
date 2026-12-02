@@ -1,6 +1,11 @@
 """
 台南樂齡課程搜尋（部署在 Streamlit Community Cloud）。
 
+  首頁兩個大按鈕：
+    依興趣找課（路徑 A）：選主題卡片 → 這個主題的課在哪些區上（區名按鈕＋地圖，點一區只看那區）；
+                          星期、時段、狀態等篩選放在左邊側邊欄，按「篩選條件」才打開。
+    依地區找課（路徑 B）：目前沿用下面原本的地圖頁。
+
   篩選（星期、時段、主題）＋「我住在」→ 課程列表＋行政區地圖（住的區深色、相鄰區淺色、其他灰色，
   每區標出符合所有條件的課數；點一區只看那區的課，再點一次取消）。條件一變就即時更新。
   依台北今天日期判斷課程狀態，預設只顯示即將開課和進行中的課，依下一次上課日排序；
@@ -396,7 +401,8 @@ def merge_courses(rows: list[dict]) -> list[dict]:
 
 # 語言：網址帶 ?lang=en 就直接開英文版（可以把英文版網址分享給別人）
 st.session_state.setdefault("lang", "en" if st.query_params.get("lang") == "en" else "zh")
-st.set_page_config(page_title=t("台南樂齡課程搜尋", "Tainan Senior Classes"), layout="wide")
+st.set_page_config(page_title=t("台南樂齡課程搜尋", "Tainan Senior Classes"), layout="wide",
+                   initial_sidebar_state="collapsed")  # 側邊欄放篩選條件，按「篩選條件」才打開
 # 使用者是長者和家屬：字放大（內文最小 18px，這裡用 20px）、行高 1.6、對比加深
 st.markdown(f"<style>{THEME_CSS}</style>", unsafe_allow_html=True)
 st.markdown("""<style>
@@ -522,6 +528,27 @@ body[data-bar-open] .st-key-bar_panel_inner { overflow-y: auto; }  /* 收起來�
   .st-key-bar_panel, body[data-bar-open] .st-key-bar_panel, .st-key-summary_bar { transition: none !important; } }
 .st-key-filters .stButtonGroup label, .st-key-filters [data-testid="stWidgetLabel"] { margin-bottom: 0; }
 .stButtonGroup [role="toolbar"] { flex-wrap: wrap !important; gap: var(--gap) !important; }
+/* ── 首頁兩個大按鈕、依興趣找課的主題卡片 ── */
+.st-key-go_topic_box, .st-key-go_map_box { flex: 1 1 280px !important; min-width: 0; }
+.st-key-go_topic button, .st-key-go_map button { min-height: 140px !important; border-radius: 20px !important;
+  flex-direction: column; gap: 8px; }
+.st-key-go_topic button p, .st-key-go_map button p { font-size: 30px !important; font-weight: 700 !important; }
+.st-key-go_topic button [data-testid="stIconMaterial"], .st-key-go_map button [data-testid="stIconMaterial"] { font-size: 48px !important; }
+[class*="st-key-pick_topic_"] { flex: 1 1 220px !important; }
+[class*="st-key-pick_topic_"] button { width: 100%; min-height: 120px !important; border: 1.5px solid var(--ink) !important;
+  border-radius: 20px !important; background: var(--card) !important; flex-direction: column; gap: 6px; }
+[class*="st-key-pick_topic_"] button:hover { background: var(--soft) !important; }
+[class*="st-key-pick_topic_"] button p { font-size: 24px !important; font-weight: 700 !important; text-align: center; }
+[class*="st-key-pick_topic_"] button p + p, [class*="st-key-pick_topic_"] button br + * { font-weight: 400 !important; }
+[class*="st-key-pick_topic_"] button [data-testid="stIconMaterial"] { font-size: 40px !important; }
+.st-key-open_sidebar, .st-key-close_sidebar { min-height: 48px; }
+/* 單選的膠囊標籤（「在哪裡上課」）是 role="radio"＋aria-checked，樣式和複選的一樣 */
+.st-key-w_a_picked button[role="radio"] { border: 1.5px solid var(--ink) !important; border-radius: 999px !important;
+  color: var(--text) !important; padding: 0 18px !important; min-height: var(--tap) !important; background: var(--card) !important; }
+.st-key-w_a_picked button[aria-checked="true"] { background: var(--primary) !important; }
+.st-key-w_a_picked button[aria-checked="true"] p { font-weight: 700 !important; }
+.st-key-w_a_picked button[aria-checked="true"] > div::before { content: "✓"; font-weight: 700; margin-right: 6px; }
+[data-testid="stSidebar"] { background: var(--bg) !important; border-right: 1.5px solid var(--ink); }
 a { color: var(--text) !important; text-decoration: underline; }
 </style>""", unsafe_allow_html=True)
 
@@ -739,6 +766,287 @@ courses = load_courses(COURSES.stat().st_mtime)
 centers = load_centers()
 PHONES = {r["name"]: r["phone"].strip() for r in centers if (r.get("phone") or "").strip()}
 
+today = today_tpe()
+_d = date.fromisoformat(today)
+WEEK_END = date.fromordinal(_d.toordinal() + 6 - _d.weekday()).isoformat()  # 本週日
+
+
+def status_ok(c: dict, chosen: list) -> bool:
+    """狀態標籤：進行中、本週有課（今天到本週日之間有上課日）、即將開課；選多個＝符合任一個"""
+    if not chosen:
+        return True
+    return (("ongoing" in chosen and status(c, today) == "ongoing")
+            or ("upcoming" in chosen and status(c, today) == "upcoming")
+            or ("week" in chosen and any(today <= d <= WEEK_END for d in c.get("dates") or [])))
+
+
+
+def icon(name: str, cls: str = "") -> str:
+    """Material Symbols 圖示（Streamlit 已載入 Material Symbols Rounded 字型；和主題標籤的 :material/…: 同一套）"""
+    return f'<span class="ms {cls}" aria-hidden="true">{name}</span>'
+
+
+def badge(c: dict) -> tuple[str, str]:
+    """（樣式, 文字）：進行中 · 下一堂 11/16、即將開課 · 11/20 開始、已結束、日期沒寫"""
+    st_, nd = status(c, today), next_date(c, today)
+    if st_ == "ongoing":
+        nxt = t("今天上課", "Class today") if nd == today else t(f"下一堂 {short(nd)}", f"Next class {short(nd)}") if nd else ""
+        return "ongoing", t("進行中", "Ongoing") + " · " + nxt
+    if st_ == "upcoming":
+        return "upcoming", t(f"即將開課 · {short(nd)} 開始", f"Starting soon · Starts {short(nd)}")
+    return st_, t(STATUS_ZH[st_], STATUS_EN[st_])
+
+
+def sessions_text(c: dict) -> str:
+    ds = c.get("dates") or []
+    if not ds:
+        return t("日期沒寫", "Dates not listed")
+    span = short(ds[0]) if len(ds) == 1 else f"{short(ds[0])}～{short(ds[-1])}"
+    return t(f"共 {len(ds)} 堂（{span}）", f"{len(ds)} session{'' if len(ds) == 1 else 's'} ({span.replace('～', '–')})")
+
+
+def card(c: dict) -> str:
+    """卡片：左上狀態徽章 → 主題 · 來源 → 課名 → 時間、堂數、地點（各有圖示）→ 警示 → 看原文按鈕"""
+    kind, text = badge(c)
+    src = t(SOURCE_SHORT.get(c["source_type"], ""), SOURCE_SHORT_EN.get(c["source_type"], ""))
+    meta = " · ".join(x for x in (dom_label(c["domain"]) if c["domain"] else "", src) if x)
+    links = "".join(f'<a class="src-btn" href="{html.escape(u)}" target="_blank" rel="noopener">'
+                    f'{icon("open_in_new")}{t("看原文", "Original post")}{f" {i}" if len(c["source_urls"]) > 1 else ""}</a>'
+                    for i, u in enumerate(c["source_urls"], 1))
+    miss = missing_text(c)
+    inf = "、".join(FIELD_ZH.get(f, f) for f in c["inferred_fields"])
+    # 中心和地點是原文資料，英文介面也照原文顯示，前面加上英文區名方便辨認
+    place = (t("", f"{dist_label(c['district'])} · ") if c.get("district") else "") + \
+        f'{c["center"].replace("樂齡學習中心", "")} · {c["venue"] or t("地點沒寫", "venue not listed")}'
+    return (f'<div class="card"><span class="badge s-{kind}">{html.escape(text)}</span>'
+            + (f'<div class="meta">{html.escape(meta)}</div>' if meta else "")
+            + f'<div class="name">{html.escape(c["course_name"] or "")}</div>'
+            f'<div class="row">{icon("schedule")}<span>{html.escape(when(c))}</span></div>'
+            f'<div class="row">{icon("calendar_month")}<span>{html.escape(sessions_text(c))}</span></div>'
+            f'<div class="row">{icon("location_on")}<span>{html.escape(place)}</span></div>'
+            + (f'<div class="row warn">{icon("warning", "warn")}<span>{miss}{t("，", "; ")}{phone_html(c["center"], PHONES)}</span></div>'
+               if miss else "")
+            + (f'<div class="row warn">{icon("warning", "warn")}<span>推論（原文沒明寫）：{html.escape(inf)}</span></div>'
+               if inf and SHOW_INFERRED else "")
+            + f'<div class="src">{links}</div></div>')
+
+
+# ══ 頁面路由：首頁（兩個大按鈕）→ 依興趣找課（路徑 A）／依地區找課（路徑 B，目前沿用原本的地圖頁）══
+#   view：home / topic / map；topic 頁另外記 topic（選的主題，None＝還在選主題那一步）
+OTHER = "其他"  # 還沒分到 7 類主題的課（domain 是 null）
+TOPIC_EN = {**DOMAINS_EN, OTHER: "Other classes"}
+TOPIC_ICONS = {**DOMAIN_ICONS, OTHER: "more_horiz"}
+st.session_state.setdefault("view", "home")
+st.session_state.setdefault("topic", None)
+
+
+def go(view: str, **kv) -> None:
+    st.session_state.view = view
+    for k, v in kv.items():
+        st.session_state[k] = v
+
+
+# 換頁時捲回頂端（Streamlit 重跑會保留捲動位置）：data 變了才捲
+TOP_JS = """
+export default function(component) {
+    const key = String(component.data);
+    if (window.__lelingPage === key) return;
+    const first = window.__lelingPage === undefined;
+    window.__lelingPage = key;
+    if (first) return;
+    for (const el of [document.scrollingElement, ...document.querySelectorAll('[data-testid="stMain"]')])
+        if (el) el.scrollTop = 0;
+}
+"""
+scroll_top = st.components.v2.component("scroll_top", js=TOP_JS)
+scroll_top(data=f"{st.session_state.view}|{st.session_state.topic}", key="scroll_top")
+
+# 側邊欄（篩選）預設收起；頁面上的「篩選條件」按鈕在瀏覽器裡直接按 Streamlit 的展開鈕，不經過 Python 重跑
+OPEN_SIDEBAR_CSS = """
+button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px;
+  font: 700 20px var(--font, "Noto Sans TC", sans-serif); color: var(--text, #1A1A1A);
+  background: var(--card, #FFFFFF); border: 1.5px solid var(--ink, #242223); border-radius: 999px; cursor: pointer; }
+button:hover, button:focus-visible { background: var(--primary, #E8D575); }
+button:focus-visible { outline: 3px solid var(--ink, #242223); outline-offset: 2px; }
+.ms { font-family: "Material Symbols Rounded"; font-size: 24px; font-weight: normal; line-height: 1;
+  font-feature-settings: "liga"; }
+.n { background: var(--primary, #E8D575); border: 1.5px solid var(--ink, #242223); border-radius: 999px;
+  padding: 0 10px; font-size: 18px; }
+"""
+OPEN_SIDEBAR_JS = """
+export default function(component) {
+    const { data, parentElement } = component;
+    let b = parentElement.querySelector("button");
+    if (!b) {
+        b = document.createElement("button");
+        b.type = "button";
+        parentElement.appendChild(b);
+    }
+    // target：stExpandSidebarButton（打開）或 stSidebarCollapseButton（收起；按鈕在它的容器裡面）
+    b.onclick = () => {
+        const t = document.querySelector(`[data-testid="${data.target}"]`);
+        const btn = t && (t.matches("button") ? t : t.querySelector("button"));
+        if (btn) btn.click();
+    };
+    b.innerHTML = data.html;
+}
+"""
+sidebar_btn = st.components.v2.component("sidebar_btn", css=OPEN_SIDEBAR_CSS, js=OPEN_SIDEBAR_JS)
+
+
+def topic_of(c: dict) -> str:
+    return c["domain"] or OTHER
+
+
+def topic_label(d: str) -> str:
+    return t(d if d != OTHER else "其他課程", TOPIC_EN.get(d, d))
+
+
+# ── 首頁：兩個大按鈕 ──
+if st.session_state.view == "home":
+    st.markdown(t("### 你想怎麼找課？", "### How would you like to find a class?"))
+    with st.container(horizontal=True, gap="medium", key="home_choices"):
+        with st.container(key="go_topic_box"):
+            st.button(t("依興趣找課", "By interest"), icon=":material/interests:", key="go_topic",
+                      type="primary", use_container_width=True, on_click=go, args=("topic",), kwargs={"topic": None})
+            st.markdown(t("先選想學的主題（運動、手作、唱歌……），再看在哪裡上課。",
+                          "Pick what you'd like to learn first, then see where it's taught."))
+        with st.container(key="go_map_box"):
+            st.button(t("依地區找課", "By area"), icon=":material/map:", key="go_map",
+                      type="primary", use_container_width=True, on_click=go, args=("map",))
+            st.markdown(t("先在地圖上選你住的區，再看附近有哪些課。",
+                          "Pick your district on the map first, then see classes nearby."))
+    st.stop()
+
+
+# ── 路徑 A：依興趣找課 ──
+if st.session_state.view == "topic":
+    # 篩選條件放在側邊欄。側邊欄的標籤沒畫出來的那幾次（例如回到選主題那一步）Streamlit 會清掉它的值，
+    # 所以真正的條件存在 a_*，標籤（w_a_*）每次從 a_* 補回來
+    A_KEYS = {"a_weekday": [], "a_slot": [], "a_status": [], "a_ended": False}
+    for k, v in A_KEYS.items():
+        st.session_state.setdefault(k, v)
+        st.session_state.setdefault("w_" + k, st.session_state[k])
+    st.session_state.setdefault("a_picked", None)
+
+    def keep(k: str) -> None:
+        st.session_state[k] = st.session_state["w_" + k]
+
+    def a_hits(rows: list[dict], verdict: str = "yes") -> list[dict]:
+        s = st.session_state
+        return [c for c in rows if matches(c, s.a_weekday, s.a_slot, []) == verdict
+                and (s.a_ended or status(c, today) != "ended") and status_ok(c, s.a_status)]
+
+    topic = st.session_state.topic
+    if topic is None:
+        # 第一步：選主題。卡片上的數字＝目前看得到的課（預設不含已結束的），沒有課的主題不放
+        st.button(t("回首頁", "Home"), icon=":material/arrow_back:", key="a_home", on_click=go, args=("home",))
+        st.markdown(t("### 你想學什麼？", "### What would you like to learn?"))
+        n_by = {}
+        for c in a_hits(courses):
+            n_by[topic_of(c)] = n_by.get(topic_of(c), 0) + 1
+        topics = [d for d in [*DOMAINS, OTHER] if n_by.get(d)]
+        with st.container(horizontal=True, gap="medium", key="topic_grid"):
+            for i, d in enumerate(topics):
+                st.button(f"{topic_label(d)}  \n{n_courses(n_by[d])}", icon=f":material/{TOPIC_ICONS[d]}:",
+                          key=f"pick_topic_{i}", on_click=go, args=("topic",), kwargs={"topic": d, "a_picked": None})
+        st.stop()
+
+    # 第二步：這個主題的課在哪裡上——左邊列表、右邊地圖（手機上地圖在上面）
+    with st.sidebar:
+        st.markdown(t("### 篩選條件", "### Filters"))
+        st.pills(t("星期", "Day"), WEEKDAYS, selection_mode="multi", key="w_a_weekday", format_func=wd_label,
+                 on_change=keep, args=("a_weekday",))
+        st.pills(t("時段", "Time of day"), list(SLOTS), selection_mode="multi", key="w_a_slot", format_func=slot_label,
+                 on_change=keep, args=("a_slot",))
+        st.pills(t("狀態", "Status"), list(STATUS_PILLS), selection_mode="multi", key="w_a_status",
+                 format_func=pill_label, on_change=keep, args=("a_status",))
+        st.toggle(t("顯示已結束的課", "Show ended classes"), key="w_a_ended", on_change=keep, args=("a_ended",))
+        if any(st.session_state[k] for k in A_KEYS):
+            st.button(t("清除全部條件", "Clear all"), icon=":material/close:", key="a_clear",
+                      on_click=lambda: st.session_state.update({**A_KEYS, **{"w_" + k: v for k, v in A_KEYS.items()}}))
+        # 手機上側邊欄蓋住整個畫面：給一顆大按鈕關掉它（門數在下面算好後才填）
+        close_slot = st.empty()
+
+    in_topic = [c for c in courses if topic_of(c) == topic]
+    hits_a, unsure_a = a_hits(in_topic), a_hits(in_topic, "maybe")
+    counts_a: dict[str, int] = {}
+    for c in hits_a:
+        counts_a[c["district"]] = counts_a.get(c["district"], 0) + 1
+    a_picked = st.session_state.a_picked
+    if a_picked and not counts_a.get(a_picked):  # 條件改了、那區沒課了：回到全台南
+        a_picked = st.session_state.a_picked = None
+    with close_slot:
+        sidebar_btn(data={"target": "stSidebarCollapseButton",
+                          "html": t(f"看結果（{len(hits_a)} 門）", f"See {n_courses(len(hits_a))}")}, key="close_sidebar")
+    shown_a = sorted((c for c in hits_a if not a_picked or c["district"] == a_picked), key=lambda c: sort_key(c, today))
+    unsure_shown = sorted((c for c in unsure_a if not a_picked or c["district"] == a_picked), key=lambda c: sort_key(c, today))
+
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", key="a_nav"):
+        st.button(t("換主題", "Other topics"), icon=":material/arrow_back:", key="a_back",
+                  on_click=go, args=("topic",), kwargs={"topic": None})
+        n_on = sum(len(st.session_state[k]) for k in ("a_weekday", "a_slot", "a_status")) + st.session_state.a_ended
+        with st.container(width="content", key="a_filter_btn"):
+            sidebar_btn(data={"target": "stExpandSidebarButton",
+                              "html": '<span class="ms" aria-hidden="true">tune</span>' + t("篩選條件", "Filters")
+                              + (f'<span class="n">{n_on}</span>' if n_on else "")}, key="open_sidebar")
+    st.markdown(f"## :material/{TOPIC_ICONS[topic]}: {topic_label(topic)}")
+    n_dist = len(counts_a)
+    st.markdown(t(f'<p class="result-line"><b>{len(hits_a)}</b> 門課，在 <b>{n_dist}</b> 個區上課'
+                  + (f'<span class="sep"> · </span>目前只看{a_picked}' if a_picked else "") + "</p>",
+                  f'<p class="result-line"><b>{len(hits_a)}</b> {"class" if len(hits_a) == 1 else "classes"} in '
+                  f'<b>{n_dist}</b> district{"" if n_dist == 1 else "s"}'
+                  + (f'<span class="sep"> · </span>showing {dist_label(a_picked)} only' if a_picked else "") + "</p>"),
+                unsafe_allow_html=True)
+
+    # 在哪裡上課：區名按鈕（依課數多到少），和地圖點選是同一個條件；再點一次取消
+    def pick_dist() -> None:
+        st.session_state.a_picked = st.session_state.w_a_picked
+
+    st.session_state.w_a_picked = a_picked
+    by_n = sorted(counts_a, key=lambda d: (-counts_a[d], d))
+    st.pills(t("在哪裡上課（點一區只看那區）", "Where (tap a district to see only it)"), by_n, key="w_a_picked",
+             on_change=pick_dist, format_func=lambda d: f"{dist_label(d)} {n_courses(counts_a[d])}")
+
+    col_l, col_m = st.columns([11, 9], gap="large")
+    # 地圖容器不用 map_box：那個 key 在手機上會被排到最上面（地區頁的版面），這裡要讓主題和列表先出現
+    with col_m, st.container(key="a_map_box"):
+        if a_picked:
+            st.button(t("看全部地區", "Show all districts"), type="primary", key="a_all_dist",
+                      use_container_width=True, on_click=go, args=("topic",), kwargs={"a_picked": None})
+        has = {d for d, n in counts_a.items() if n}
+        result = district_map(data=map_svg(None, has, counts_a, a_picked, has or None), key="district_map",
+                              on_clicked_change=lambda: None)
+        if result.clicked:  # 點同一區＝取消，點別區＝換過去
+            st.session_state.a_picked = None if result.clicked == a_picked else result.clicked
+            st.rerun()
+        st.caption(t("淡黃＝有這個主題的課，灰色＝沒有；區名下的數字是課數。點一區只看那區的課，再點一次取消。",
+                     "Light yellow = has classes on this topic, gray = none; the number is how many. "
+                     "Tap a district to see only its classes; tap again to undo."))
+    with col_l:
+        if not shown_a:
+            st.markdown(t("**這個條件下沒有課。** 可以打開「篩選條件」放寬一點，或換一個主題。",
+                          "**No classes match.** Try loosening the filters, or pick another topic."))
+        else:
+            PAGE = 20
+            sig = repr((topic, a_picked, [st.session_state[k] for k in A_KEYS]))
+            if st.session_state.get("a_sig") != sig:
+                st.session_state.a_sig, st.session_state.a_n = sig, PAGE
+            st.markdown("".join(card(c) for c in shown_a[:st.session_state.a_n]), unsafe_allow_html=True)
+            rest = len(shown_a) - st.session_state.a_n
+            if rest > 0:
+                st.button(t(f"再顯示 {min(PAGE, rest)} 門（還有 {rest} 門）", f"Show {min(PAGE, rest)} more ({rest} left)"),
+                          key="a_more", on_click=lambda: st.session_state.update(a_n=st.session_state.a_n + PAGE))
+        if unsure_shown:
+            with st.expander(t(f"另外 {len(unsure_shown)} 門時間沒寫，請打電話確認",
+                               f"{len(unsure_shown)} more without a listed day or time — please call to confirm")):
+                st.markdown("".join(card(c) for c in unsure_shown), unsafe_allow_html=True)
+    st.stop()
+
+
+# ── 路徑 B：依地區找課（原本的地圖頁）──
+st.button(t("回首頁", "Home"), icon=":material/arrow_back:", key="b_home", on_click=go, args=("home",))
+
 def set_home() -> None:
     st.session_state.home = st.session_state.w_home
     st.session_state.home_edit = False
@@ -784,19 +1092,7 @@ st.toggle(t("顯示已結束的課", "Show ended classes"), key="f_show_ended")
 if st.session_state.home:
     st.toggle(t("看全台南的課", "Show all of Tainan"), key="f_all")
 
-today = today_tpe()
 FILTER_KEYS = ("f_weekday", "f_slot", "f_domain", "f_show_ended", "f_status")
-_d = date.fromisoformat(today)
-WEEK_END = date.fromordinal(_d.toordinal() + 6 - _d.weekday()).isoformat()  # 本週日
-
-
-def status_ok(c: dict, chosen: list) -> bool:
-    """狀態標籤：進行中、本週有課（今天到本週日之間有上課日）、即將開課；選多個＝符合任一個"""
-    if not chosen:
-        return True
-    return (("ongoing" in chosen and status(c, today) == "ongoing")
-            or ("upcoming" in chosen and status(c, today) == "upcoming")
-            or ("week" in chosen and any(today <= d <= WEEK_END for d in c.get("dates") or [])))
 
 
 def filtered(p: dict, verdict: str = "yes") -> list[dict]:
@@ -848,61 +1144,11 @@ def apply(**kv) -> None:
         st.session_state.w_domain = st.session_state.w_domain_prev = kv["f_domain"] or [ALL]
 
 
-def icon(name: str, cls: str = "") -> str:
-    """Material Symbols 圖示（Streamlit 已載入 Material Symbols Rounded 字型；和主題標籤的 :material/…: 同一套）"""
-    return f'<span class="ms {cls}" aria-hidden="true">{name}</span>'
-
-
-def badge(c: dict) -> tuple[str, str]:
-    """（樣式, 文字）：進行中 · 下一堂 11/16、即將開課 · 11/20 開始、已結束、日期沒寫"""
-    st_, nd = status(c, today), next_date(c, today)
-    if st_ == "ongoing":
-        nxt = t("今天上課", "Class today") if nd == today else t(f"下一堂 {short(nd)}", f"Next class {short(nd)}") if nd else ""
-        return "ongoing", t("進行中", "Ongoing") + " · " + nxt
-    if st_ == "upcoming":
-        return "upcoming", t(f"即將開課 · {short(nd)} 開始", f"Starting soon · Starts {short(nd)}")
-    return st_, t(STATUS_ZH[st_], STATUS_EN[st_])
-
-
-def sessions_text(c: dict) -> str:
-    ds = c.get("dates") or []
-    if not ds:
-        return t("日期沒寫", "Dates not listed")
-    span = short(ds[0]) if len(ds) == 1 else f"{short(ds[0])}～{short(ds[-1])}"
-    return t(f"共 {len(ds)} 堂（{span}）", f"{len(ds)} session{'' if len(ds) == 1 else 's'} ({span.replace('～', '–')})")
-
-
 def back_button(key: str) -> None:
     """點了地圖上的某一區之後，回到原本範圍的按鈕"""
     st.button(t(f"回到我住的區和鄰近區（{home}）", f"Back to my district and nearby ({dist_label(home)})") if home
               else t("回到全台南的課", "Back to all of Tainan"), type="primary", key=key,
               use_container_width=True, on_click=apply, kwargs={"picked": None, "f_all": False})
-
-
-def card(c: dict) -> str:
-    """卡片：左上狀態徽章 → 主題 · 來源 → 課名 → 時間、堂數、地點（各有圖示）→ 警示 → 看原文按鈕"""
-    kind, text = badge(c)
-    src = t(SOURCE_SHORT.get(c["source_type"], ""), SOURCE_SHORT_EN.get(c["source_type"], ""))
-    meta = " · ".join(x for x in (dom_label(c["domain"]) if c["domain"] else "", src) if x)
-    links = "".join(f'<a class="src-btn" href="{html.escape(u)}" target="_blank" rel="noopener">'
-                    f'{icon("open_in_new")}{t("看原文", "Original post")}{f" {i}" if len(c["source_urls"]) > 1 else ""}</a>'
-                    for i, u in enumerate(c["source_urls"], 1))
-    miss = missing_text(c)
-    inf = "、".join(FIELD_ZH.get(f, f) for f in c["inferred_fields"])
-    # 中心和地點是原文資料，英文介面也照原文顯示，前面加上英文區名方便辨認
-    place = (t("", f"{dist_label(c['district'])} · ") if c.get("district") else "") + \
-        f'{c["center"].replace("樂齡學習中心", "")} · {c["venue"] or t("地點沒寫", "venue not listed")}'
-    return (f'<div class="card"><span class="badge s-{kind}">{html.escape(text)}</span>'
-            + (f'<div class="meta">{html.escape(meta)}</div>' if meta else "")
-            + f'<div class="name">{html.escape(c["course_name"] or "")}</div>'
-            f'<div class="row">{icon("schedule")}<span>{html.escape(when(c))}</span></div>'
-            f'<div class="row">{icon("calendar_month")}<span>{html.escape(sessions_text(c))}</span></div>'
-            f'<div class="row">{icon("location_on")}<span>{html.escape(place)}</span></div>'
-            + (f'<div class="row warn">{icon("warning", "warn")}<span>{miss}{t("，", "; ")}{phone_html(c["center"], PHONES)}</span></div>'
-               if miss else "")
-            + (f'<div class="row warn">{icon("warning", "warn")}<span>推論（原文沒明寫）：{html.escape(inf)}</span></div>'
-               if inf and SHOW_INFERRED else "")
-            + f'<div class="src">{links}</div></div>')
 
 
 where = (t(f"只看{picked}", f"only {dist_label(picked)}") if picked
