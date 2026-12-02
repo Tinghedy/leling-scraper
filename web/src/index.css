@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* 色票：和 Streamlit 版（app.py 的 THEME_CSS、.streamlit/config.toml）同一份。
+   對比都過 WCAG AA；黃色底上一律用墨色字，不用白字。 */
+@theme {
+  --color-bg: #FFFCF3;        /* 頁面背景 */
+  --color-card: #FFFFFF;      /* 卡片背景 */
+  --color-ink: #242223;       /* 外框、區界線 */
+  --color-primary: #E8D575;   /* 選中的標籤、主要按鈕、進行中徽章 */
+  --color-soft: #FFF4CC;      /* 有課的區、返回按鈕、即將開課徽章 */
+  --color-soft-text: #7A5C00; /* 淡黃底上的文字 */
+  --color-text: #1A1A1A;      /* 主要文字 */
+  --color-muted: #5C574D;     /* 次要文字（最淺只到這個灰） */
+  --color-gray-bg: #F7F7F7;   /* 沒課的區、已結束徽章 */
+  --color-warn: #D6331C;      /* 只用在警示 */
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --spacing-tap: 48px;        /* 可點元件的最小高度 */
+}
+
+/* 使用者是長者：內文 20px、行高 1.6 */
+html { font-size: 20px; }
+body { @apply bg-bg text-text font-sans leading-relaxed antialiased; }
+
+.ms {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal;
+  text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+  font-feature-settings: "liga"; -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

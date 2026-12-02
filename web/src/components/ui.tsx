@@ -1,0 +1,45 @@
+// 共用的小元件：圖示、膠囊標籤、返回按鈕、頁首
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+
+export const Icon = ({ name, className = '' }: { name: string; className?: string }) => (
+  <span className={`ms ${className}`} aria-hidden="true">{name}</span>
+)
+
+/** 膠囊標籤：未選＝白底墨框；選中＝主色底粗體＋勾（不只靠顏色區分） */
+export function Pill({ pressed, onClick, children, role }: {
+  pressed: boolean; onClick: () => void; children: ReactNode; role?: 'radio'
+}) {
+  const a11y = role === 'radio' ? { role, 'aria-checked': pressed } : { 'aria-pressed': pressed }
+  return (
+    <button type="button" onClick={onClick} {...a11y}
+      className={`inline-flex min-h-tap items-center gap-1.5 rounded-full border-[1.5px] border-ink px-4 text-text
+        ${pressed ? 'bg-primary font-bold' : 'bg-card hover:bg-soft'}`}>
+      {pressed && <span aria-hidden="true">✓</span>}
+      {children}
+    </button>
+  )
+}
+
+export function PillGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <fieldset className="mb-4">
+      <legend className="mb-1.5">{label}</legend>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  )
+}
+
+/** 返回類按鈕（回首頁、換主題）：淡黃底墨框，和白底的選項卡片區分 */
+export const BackLink = ({ to, children }: { to: string; children: ReactNode }) => (
+  <Link to={to} className="inline-flex min-h-tap shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border-[1.5px] border-ink bg-soft px-4
+    font-bold no-underline hover:bg-primary">
+    <Icon name="arrow_back" className="text-[22px]" />{children}
+  </Link>
+)
+
+export const Header = () => (
+  <header className="mx-auto max-w-[1180px] px-4 pt-4 pb-2 sm:px-8 sm:pt-6">
+    <Link to="/" className="text-[24px] font-bold no-underline sm:text-[30px]">台南樂齡課程搜尋</Link>
+  </header>
+)

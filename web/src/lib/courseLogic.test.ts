@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import {
+  applyFilters, badge, compareCourses, type Course, matches, NO_FILTERS, sessionsText, status, statusOk,
+  todayTpe, weekEnd, whenText,
+} from './courseLogic'
+
+const base: Course = {
+  id: 0, course_name: '體適能', center: '東區樂齡學習中心', district: '東區', venue: '本部', weekday: ['四'],
+  start_time: '14:00', end_time: '15:30', time_slot: 'afternoon', domain: '健康運動',
+  dates: ['2026-10-01', '2026-12-03', '2026-12-31'], source_type: 'moe_doc', source_urls: [],
+}
+const c = (over: Partial<Course>): Course => ({ ...base, ...over })
+const TODAY = '2026-12-02' // 星期三
+
+describe('日期', () => {
+  it('台北時區：UTC 前一天 16:00 已經是台北的隔天', () => {
+    expect(todayTpe(new Date('2026-12-01T16:30:00Z'))).toBe('2026-12-02')
+  })
+  it('本週日', () => {
+    expect(weekEnd(TODAY)).toBe('2026-12-06')
+    expect(weekEnd('2026-12-06')).toBe('2026-12-06')
+  })
+})
+
+describe('status', () => {
+  it('進行中、即將開課、已結束、沒日期', () => {
+    expect(status(base, TODAY)).toBe('ongoing')
+    expect(status(c({ dates: ['2026-12-10'] }), TODAY)).toBe('upcoming')
+    expect(status(c({ dates: ['2026-11-01'] }), TODAY)).toBe('ended')
+    expect(status(c({ dates: [] }), TODAY)).toBe('unknown')
+  })
+  it('最後一堂是今天還算進行中', () => {
+    expect(status(c({ dates: ['2026-11-01', TODAY] }), TODAY)).toBe('ongoing')
+  })
+})
+
+describe('matches', () => {
+  it('沒選星期時段＝符合', () => expect(matches(base, [], [])).toBe('yes'))
+  it('星期不符', () => expect(matches(base, ['一'], [])).toBeNull())
+  it('時段不符', () => expect(matches(base, [], ['morning'])).toBeNull())
+  it('沒寫星期或時間＝無法確定', () => {
+    expect(matches(c({ weekday: [] }), ['一'], [])).toBe('maybe')
+    expect(matches(c({ start_time: null }), [], ['morning'])).toBe('maybe')
+  })
+})
+
+describe('篩選', () => {
+  it('預設不含已結束的課', () => {
+    const rows = [base, c({ id: 1, dates: ['2026-11-01'] })]
+    expect(applyFilters(rows, NO_FILTERS, TODAY).map((r) => r.id)).toEqual([0])
+    expect(applyFilters(rows, { ...NO_FILTERS, ended: true }, TODAY)).toHaveLength(2)
+  })
+  it('本週有課：今天到週日之間有上課日', () => {
+    expect(statusOk(base, ['week'], TODAY)).toBe(true) // 12/3
+    expect(statusOk(c({ dates: ['2026-12-10'] }), ['week'], TODAY)).toBe(false)
+  })
+})
+
+describe('排序', () => {
+  it('下一堂近的在前；沒時間的排後面；已結束的最後', () => {
+    const soon = c({ id: 1, dates: ['2026-12-03'] })
+    const later = c({ id: 2, dates: ['2026-12-20'] })
+    const noClock = c({ id: 3, start_time: null, dates: ['2026-12-03'] })
+    const ended = c({ id: 4, dates: ['2026-11-01'] })
+    const sorted = [ended, noClock, later, soon].sort((a, b) => compareCourses(a, b, TODAY))
+    expect(sorted.map((r) => r.id)).toEqual([1, 2, 3, 4])
+  })
+})
+
+describe('文字', () => {
+  it('時間、堂數、徽章', () => {
+    expect(whenText(base)).toBe('週四 14:00–15:30')
+    expect(sessionsText(base)).toBe('共 3 堂（10/1～12/31）')
+    expect(badge(base, TODAY)).toEqual(['ongoing', '進行中 · 下一堂 12/3'])
+    expect(badge(base, '2026-12-03')).toEqual(['ongoing', '進行中 · 今天上課'])
+  })
+})
