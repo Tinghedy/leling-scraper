@@ -420,7 +420,24 @@ h2, h3 { font-size: 26px !important; } h4 { font-size: 23px !important; }
 body, p, td, th, label { color: var(--text) !important; }
 .stApp { background: var(--bg); }
 /* 頂端工具列用實色底：不然捲到下面的字會從摘要列上方透出來 */
-[data-testid="stHeader"] { background: var(--bg) !important; }
+/* 頂端工具列透明：標題「台南樂齡課程搜尋」和右上角選單排在同一列（見下面的 padding-top）。
+   地區頁（有摘要列）維持實色底，捲動時字才不會從摘要列上方透出來 */
+[data-testid="stHeader"] { background: transparent !important; }
+.stApp:has(.st-key-summary_bar) [data-testid="stHeader"], body[data-scrolled] [data-testid="stHeader"] {
+  background: var(--bg) !important; }  /* 往下捲了（TOP_JS 設 data-scrolled）也補實色，卡片不會從上面透出來 */
+[data-testid="stMainBlockContainer"] { padding-top: 1.1rem !important; }
+.stApp:has(.st-key-summary_bar) [data-testid="stMainBlockContainer"] { padding-top: 5rem !important; }
+[data-testid="stElementContainer"]:has(> [data-testid="stHeading"] h1) { margin-right: 8rem; margin-bottom: 20px; }  /* 不壓到右上角選單 */
+/* 放 <style> 的那兩格高度是 0，但還是會吃掉一格間距，把標題往下推；藏起來（樣式照樣生效） */
+[data-testid="stElementContainer"]:has(style) { display: none !important; }
+h1 { padding: 0 !important; }
+/* 側邊欄的展開鈕藏起來：用頁面上的「篩選條件」按鈕打開（它在背後按這顆） */
+[data-testid="stExpandSidebarButton"] { display: none !important; }
+/* 返回類按鈕（回首頁、換主題）：淡黃底墨框，和白底的選項卡片區分 */
+.st-key-a_home button, .st-key-b_home button, .st-key-a_back button {
+  background: var(--soft) !important; border: 1.5px solid var(--ink) !important; border-radius: 12px !important; }
+.st-key-a_home button p, .st-key-b_home button p, .st-key-a_back button p { font-weight: 700 !important; }
+.st-key-a_home button:hover, .st-key-b_home button:hover, .st-key-a_back button:hover { background: var(--primary) !important; }
 /* 黃色底上的文字一律墨色，不用白字 */
 button[kind^="primary"], button[kind^="primary"] p { color: var(--text) !important; }
 button[kind^="primary"] { background: var(--primary) !important; border: 1.5px solid var(--ink) !important; }
@@ -529,19 +546,50 @@ body[data-bar-open] .st-key-bar_panel_inner { overflow-y: auto; }  /* 收起來�
 .st-key-filters .stButtonGroup label, .st-key-filters [data-testid="stWidgetLabel"] { margin-bottom: 0; }
 .stButtonGroup [role="toolbar"] { flex-wrap: wrap !important; gap: var(--gap) !important; }
 /* ── 首頁兩個大按鈕、依興趣找課的主題卡片 ── */
-.st-key-go_topic_box, .st-key-go_map_box { flex: 1 1 280px !important; min-width: 0; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-go_topic_box), [data-testid="stLayoutWrapper"]:has(> .st-key-go_map_box) {
+  flex: 1 1 280px !important; min-width: 0; }
 .st-key-go_topic button, .st-key-go_map button { min-height: 140px !important; border-radius: 20px !important;
   flex-direction: column; gap: 8px; }
 .st-key-go_topic button p, .st-key-go_map button p { font-size: 30px !important; font-weight: 700 !important; }
 .st-key-go_topic button [data-testid="stIconMaterial"], .st-key-go_map button [data-testid="stIconMaterial"] { font-size: 48px !important; }
 [class*="st-key-pick_topic_"] { flex: 1 1 220px !important; }
-[class*="st-key-pick_topic_"] button { width: 100%; min-height: 120px !important; border: 1.5px solid var(--ink) !important;
+[class*="st-key-pick_topic_"] button { width: 100%; min-height: 180px !important; border: 1.5px solid var(--ink) !important;
   border-radius: 20px !important; background: var(--card) !important; flex-direction: column; gap: 6px; }
 [class*="st-key-pick_topic_"] button:hover { background: var(--soft) !important; }
-[class*="st-key-pick_topic_"] button p { font-size: 24px !important; font-weight: 700 !important; text-align: center; }
-[class*="st-key-pick_topic_"] button p + p, [class*="st-key-pick_topic_"] button br + * { font-weight: 400 !important; }
-[class*="st-key-pick_topic_"] button [data-testid="stIconMaterial"] { font-size: 40px !important; }
+/* 比例：圖示和主題名大、課數小（課數用 :small[…] 包成 span） */
+[class*="st-key-pick_topic_"] button p { font-size: 30px !important; font-weight: 700 !important; text-align: center;
+  line-height: 1.3 !important; letter-spacing: 0.04em; }
+[class*="st-key-pick_topic_"] button p span { display: inline-block; margin-top: 10px; font-size: 18px !important;
+  font-weight: 700 !important; letter-spacing: 0; }
+[class*="st-key-pick_topic_"] button [data-testid="stIconMaterial"] { font-size: 52px !important; margin-bottom: 6px; }
 .st-key-open_sidebar, .st-key-close_sidebar { min-height: 48px; }
+/* 主題卡片：圖示在上、主題名和課數在下 */
+[class*="st-key-pick_topic_"] button > div, [class*="st-key-pick_topic_"] button > div > span {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.st-key-scroll_top { display: none !important; }  /* 看不見的元件，不要佔一格間距 */
+/* ── 手機（≤ 640px）：首頁兩個按鈕都在第一屏、主題卡片一列兩個、「換主題／篩選條件」那列釘在上方 ── */
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding: 1.1rem 1rem 3rem !important; }
+  .stApp:has(.st-key-summary_bar) [data-testid="stMainBlockContainer"] { padding-top: 4rem !important; }
+  h1 { font-size: 24px !important; }
+  h1 { font-size: 26px !important; padding: 0 !important; }
+  .st-key-lang_box { margin-bottom: -20px; }
+  .st-key-go_topic button, .st-key-go_map button { min-height: 104px !important; }
+  .st-key-go_topic button p, .st-key-go_map button p { font-size: 26px !important; }
+  .st-key-go_topic button [data-testid="stIconMaterial"], .st-key-go_map button [data-testid="stIconMaterial"] { font-size: 36px !important; }
+  .st-key-go_topic_box, .st-key-go_map_box { gap: 4px !important; }
+  .st-key-home_choices { gap: 16px !important; }
+  .st-key-topic_grid { gap: 12px !important; }
+  [class*="st-key-pick_topic_"] { flex: 1 1 calc(50% - 6px) !important; min-width: 0 !important; }
+  [class*="st-key-pick_topic_"] button { min-height: 150px !important; padding: 12px 8px !important; }
+  [class*="st-key-pick_topic_"] button p { font-size: 26px !important; }
+  [class*="st-key-pick_topic_"] button p span { margin-top: 6px; font-size: 17px !important; }
+  [class*="st-key-pick_topic_"] button [data-testid="stIconMaterial"] { font-size: 44px !important; margin-bottom: 4px; }
+  [data-testid="stLayoutWrapper"]:has(> .st-key-a_nav) { position: sticky; top: 3.75rem; z-index: 990; }
+  .st-key-a_nav { background: var(--bg); padding: 8px 0; box-shadow: 0 6px 8px -6px rgba(36, 34, 35, 0.25); }
+  .st-key-w_a_picked [role="radiogroup"], .st-key-w_a_picked [role="toolbar"] { gap: 8px !important; }
+  .st-key-w_a_picked button[role="radio"] { padding: 0 14px !important; }
+}
 /* 單選的膠囊標籤（「在哪裡上課」）是 role="radio"＋aria-checked，樣式和複選的一樣 */
 .st-key-w_a_picked button[role="radio"] { border: 1.5px solid var(--ink) !important; border-radius: 999px !important;
   color: var(--text) !important; padding: 0 18px !important; min-height: var(--tap) !important; background: var(--card) !important; }
@@ -753,8 +801,10 @@ def set_lang() -> None:
         st.query_params.pop("lang", None)
 
 
+SHOW_LANG = False  # 中文／English 切換先隱藏（網址加 ?lang=en 還是能開英文版）
 st.session_state.w_lang = st.session_state.lang
-with st.container(key="lang_box", horizontal=True, horizontal_alignment="right"):
+if SHOW_LANG:
+  with st.container(key="lang_box", horizontal=True, horizontal_alignment="right"):
     st.segmented_control("語言 Language", ["zh", "en"], key="w_lang", on_change=set_lang,
                          format_func={"zh": "中文", "en": "English"}.get, label_visibility="collapsed")
 st.title(t("台南樂齡課程搜尋", "Tainan Senior Learning Classes"))
@@ -849,6 +899,14 @@ def go(view: str, **kv) -> None:
 # 換頁時捲回頂端（Streamlit 重跑會保留捲動位置）：data 變了才捲
 TOP_JS = """
 export default function(component) {
+    if (!window.__lelingScrolled) {  // 捲離頂端就在 <body> 標 data-scrolled（工具列補底色用）；監聽只掛一次
+        window.__lelingScrolled = true;
+        document.addEventListener("scroll", (e) => {
+            const el = e.target === document ? document.scrollingElement : e.target;
+            if (el && typeof el.scrollTop === "number" && (el === document.scrollingElement || el.matches('[data-testid="stMain"]')))
+                document.body.toggleAttribute("data-scrolled", el.scrollTop > 8);
+        }, { capture: true, passive: true });
+    }
     const key = String(component.data);
     if (window.__lelingPage === key) return;
     const first = window.__lelingPage === undefined;
@@ -856,6 +914,7 @@ export default function(component) {
     if (first) return;
     for (const el of [document.scrollingElement, ...document.querySelectorAll('[data-testid="stMain"]')])
         if (el) el.scrollTop = 0;
+    document.body.removeAttribute("data-scrolled");
 }
 """
 scroll_top = st.components.v2.component("scroll_top", js=TOP_JS)
@@ -948,7 +1007,7 @@ if st.session_state.view == "topic":
         topics = [d for d in [*DOMAINS, OTHER] if n_by.get(d)]
         with st.container(horizontal=True, gap="medium", key="topic_grid"):
             for i, d in enumerate(topics):
-                st.button(f"{topic_label(d)}  \n{n_courses(n_by[d])}", icon=f":material/{TOPIC_ICONS[d]}:",
+                st.button(f"{topic_label(d)}  \n:small[{n_courses(n_by[d])}]", icon=f":material/{TOPIC_ICONS[d]}:",
                           key=f"pick_topic_{i}", on_click=go, args=("topic",), kwargs={"topic": d, "a_picked": None})
         st.stop()
 
