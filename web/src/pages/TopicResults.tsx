@@ -32,6 +32,7 @@ export function TopicResults({ data }: { data: AppData }) {
     rows.filter((c) => !picked || c.district === picked).sort((a, b) => compareCourses(a, b, today))
   const list = inArea(hits)
   const unsureList = inArea(unsure)
+  const has = new Set(Object.keys(counts))
   const byCount = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a < b ? -1 : 1))
   const sig = JSON.stringify([topic, picked, filters])
   useEffect(() => { setShown(PAGE) }, [sig]) // 條件一變就回到前 20 門
@@ -102,7 +103,8 @@ export function TopicResults({ data }: { data: AppData }) {
             <button type="button" onClick={() => update({ district: null })}
               className="mb-3 min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary font-bold">看全部地區</button>
           )}
-          <DistrictMap map={data.map} counts={counts} picked={picked} onPick={(d) => update({ district: d })} />
+          <DistrictMap map={data.map} counts={counts} picked={picked} near={has} focus={has.size ? has : null}
+            onPick={(d) => update({ district: d })} />
           <p className="mt-2 text-[18px] text-muted">
             淡黃＝有這個主題的課，灰色＝沒有；區名下的數字是課數。點一區只看那區的課，再點一次取消。
           </p>

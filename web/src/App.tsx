@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { BackLink, Header } from './components/ui'
+import { Header } from './components/ui'
 import { useAppData } from './lib/data'
+import { AreaResults } from './pages/AreaResults'
 import { Home } from './pages/Home'
 import { TopicPicker } from './pages/TopicPicker'
 import { TopicResults } from './pages/TopicResults'
@@ -11,15 +12,6 @@ function ScrollTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
-}
-
-function AreaComingSoon() {
-  return (
-    <main className="mx-auto max-w-[1180px] px-4 sm:px-8">
-      <div className="mt-2"><BackLink to="/">回首頁</BackLink></div>
-      <p className="mt-6">「依地區找課」製作中。</p>
-    </main>
-  )
 }
 
 export default function App() {
@@ -37,7 +29,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/topic" element={<TopicPicker data={data} />} />
           <Route path="/topic/:topic" element={<TopicResults data={data} />} />
-          <Route path="/area" element={<AreaComingSoon />} />
+          <Route path="/area" element={<AreaResults data={data} />} />
           <Route path="*" element={<Home />} />
         </Routes>
       )}

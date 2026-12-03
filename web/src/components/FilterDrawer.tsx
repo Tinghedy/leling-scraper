@@ -1,12 +1,15 @@
 // 左邊滑出的篩選抽屜：按「篩選條件」打開，按「看結果」、背景或 Esc 關掉
 import { useEffect, useRef } from 'react'
 import { type Filters, NO_FILTERS, SLOTS, type Slot, STATUS_FILTERS, type StatusFilter, WEEKDAYS } from '../lib/courseLogic'
+import { DOMAINS, TOPIC_ICONS } from '../lib/topics'
 import { Icon, Pill, PillGroup } from './ui'
 
 const toggle = <T,>(arr: T[], v: T): T[] => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
 
-export function FilterDrawer({ open, onClose, filters, onChange, resultCount }: {
+/** showTopic：多一組主題標籤（「依地區找課」用；「依興趣找課」已經選過主題，不顯示） */
+export function FilterDrawer({ open, onClose, filters, onChange, resultCount, showTopic = false }: {
   open: boolean; onClose: () => void; filters: Filters; onChange: (f: Partial<Filters>) => void; resultCount: number
+  showTopic?: boolean
 }) {
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -17,7 +20,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount }: 
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
   }, [open, onClose])
-  const any = filters.weekday.length || filters.slot.length || filters.status.length || filters.ended
+  const any = filters.weekday.length || filters.slot.length || filters.status.length || filters.topic.length || filters.ended
 
   return (
     <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
@@ -41,6 +44,19 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount }: 
               <Pill key={s} pressed={filters.slot.includes(s)} onClick={() => onChange({ slot: toggle(filters.slot, s) })}>{SLOTS[s]}</Pill>
             ))}
           </PillGroup>
+          {showTopic && (
+            <PillGroup label="主題">
+              {/* 「全部」只是呈現：點了＝清掉其他主題；選了其他主題，「全部」就不亮 */}
+              <Pill pressed={!filters.topic.length} onClick={() => onChange({ topic: [] })}>
+                <Icon name="apps" className="text-[22px]" />全部
+              </Pill>
+              {DOMAINS.map((t) => (
+                <Pill key={t} pressed={filters.topic.includes(t)} onClick={() => onChange({ topic: toggle(filters.topic, t) })}>
+                  <Icon name={TOPIC_ICONS[t]} className="text-[22px]" />{t}
+                </Pill>
+              ))}
+            </PillGroup>
+          )}
           <PillGroup label="狀態">
             {(Object.keys(STATUS_FILTERS) as StatusFilter[]).map((s) => (
               <Pill key={s} pressed={filters.status.includes(s)} onClick={() => onChange({ status: toggle(filters.status, s) })}>{STATUS_FILTERS[s]}</Pill>

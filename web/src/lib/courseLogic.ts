@@ -107,13 +107,16 @@ export interface Filters {
   slot: Slot[]
   status: StatusFilter[]
   ended: boolean
+  /** 主題（只有「依地區找課」用）；空的＝全部。和 app.py 一樣，選了主題就不含還沒分類（domain 是 null）的課 */
+  topic: string[]
 }
 
-export const NO_FILTERS: Filters = { weekday: [], slot: [], status: [], ended: false }
+export const NO_FILTERS: Filters = { weekday: [], slot: [], status: [], ended: false, topic: [] }
 
 /** 套用側邊欄的篩選條件；verdict="maybe" 只要沒寫星期或時間、無法確定的課 */
 export function applyFilters(rows: Course[], f: Filters, today: string, verdict: 'yes' | 'maybe' = 'yes'): Course[] {
-  return rows.filter((c) => matches(c, f.weekday, f.slot) === verdict
+  return rows.filter((c) => (!f.topic.length || (c.domain !== null && f.topic.includes(c.domain)))
+    && matches(c, f.weekday, f.slot) === verdict
     && (f.ended || status(c, today) !== 'ended') && statusOk(c, f.status, today))
 }
 
