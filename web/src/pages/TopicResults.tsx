@@ -1,22 +1,38 @@
-// 依興趣找課，第二步：這個主題的課在哪裡上——區名按鈕＋地圖（點一區只看那區）＋課程列表；篩選在左邊抽屜
+// 依興趣找課，第二步（方案 A：地圖為主、清單收合）：
+// 地圖佔大半個畫面，每區一顆數字泡泡（課越多越紅）；清單在下面，只露出「24 門課・在 13 個區，上拉看清單」，往上滑就是清單。
+// 清單照區分組、每區一排左右滑動的卡片；點泡泡捲到那一區。篩選在右上角。
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
-import { CourseCard } from '../components/CourseCard'
+import { type Bubble, BubbleMap } from '../components/BubbleMap'
+import { CourseCarousel } from '../components/CourseCarousel'
 import { DistrictMap } from '../components/DistrictMap'
 import { FilterDrawer } from '../components/FilterDrawer'
-import { BackLink, Icon, Pill } from '../components/ui'
+import { ListSheet } from '../components/ListSheet'
+import { MyLocationBar } from '../components/MyLocation'
+import { PlaceHeader } from '../components/PlaceHeader'
+import { BackLink, FilterButton, Icon, Pill } from '../components/ui'
 import { applyFilters, compareCourses, todayTpe } from '../lib/courseLogic'
 import type { AppData } from '../lib/data'
+import { groupByDistrict } from '../lib/geo'
+import { useMyLocation } from '../lib/location'
 import { TOPIC_ICONS, TOPICS, topicLabel, topicOf } from '../lib/topics'
 import { useFilters } from '../lib/useFilters'
+import { usePlaceJump } from '../lib/usePlaceJump'
 
-const PAGE = 20
+const PAGE = 10 // 一次顯示幾區（每區一排左右滑動的卡片）
+// 行政區圖先隱藏、只用真實地圖；要拿回來改成 true
+const SHOW_DISTRICT_MAP = false
+// 區名按鈕（東區 4 門、龍崎區 4 門…）先隱藏：地圖上的泡泡已經寫了每區幾門；要拿回來改成 true
+const SHOW_DISTRICT_PILLS = false
+const areaId = (d: string) => `area-${d}`
 
 export function TopicResults({ data }: { data: AppData }) {
   const topic = decodeURIComponent(useParams().topic ?? '')
   const { filters, district, update, count, keep } = useFilters()
   const [drawer, setDrawer] = useState(false)
   const [shown, setShown] = useState(PAGE)
+  const { me } = useMyLocation()
+  const { active, jump } = usePlaceJump(areaId)
   const today = todayTpe()
 
   const { hits, unsure, counts } = useMemo(() => {
@@ -34,10 +50,23 @@ export function TopicResults({ data }: { data: AppData }) {
   const unsureList = inArea(unsure)
   const has = new Set(Object.keys(counts))
   const byCount = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a < b ? -1 : 1))
-  const sig = JSON.stringify([topic, picked, filters])
-  useEffect(() => { setShown(PAGE) }, [sig]) // 條件一變就回到前 20 門
+  // 照區分組（一區＝地圖上一顆泡泡）；有位置照最近一門由近到遠，沒有就課多的區在前
+  const groups = groupByDistrict(list, data.meta.anchors, me)
+  const bubbles: Bubble[] = groups.filter((g) => g.lat !== null && g.lng !== null)
+    .map((g) => ({ key: g.key, title: g.title, lat: g.lat!, lng: g.lng!, count: g.rows.length }))
+  const sig = JSON.stringify([topic, picked, filters, !!me])
+  useEffect(() => { setShown(PAGE) }, [sig]) // 條件一變就回到前 10 區
+
+  // 點地圖上的泡泡：要顯示到那一區（還沒顯示就多顯示幾區），再捲過去
+  const pickArea = (key: string) => {
+    const i = groups.findIndex((g) => g.key === key)
+    if (i < 0) return
+    if (i >= shown) setShown(i + 1)
+    jump(key)
+  }
 
   if (!TOPICS.includes(topic)) return <Navigate to="/topic" replace />
+  const more = groups.length - shown
 
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
@@ -45,22 +74,15 @@ export function TopicResults({ data }: { data: AppData }) {
       <div className="sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 bg-bg px-4 py-2
         shadow-[0_6px_8px_-6px_rgba(36,34,35,0.25)] sm:static sm:mx-0 sm:px-0 sm:shadow-none">
         <BackLink to={`/topic${keep()}`}>換主題</BackLink>
-        <button type="button" onClick={() => setDrawer(true)}
-          className="inline-flex min-h-tap items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-ink bg-card px-4 font-bold hover:bg-primary">
-          <Icon name="tune" className="text-[24px]" />篩選條件
-          {count > 0 && <span className="rounded-full border-[1.5px] border-ink bg-primary px-2.5 text-[18px]">{count}</span>}
-        </button>
+        <FilterButton count={count} onClick={() => setDrawer(true)} />
       </div>
 
-      <h2 className="mt-5 flex items-center gap-2 text-[26px] font-bold">
+      <h2 className="mt-3 flex items-center gap-2 text-[26px] font-bold">
         <Icon name={TOPIC_ICONS[topic]} className="text-[30px]" />{topicLabel(topic)}
+        {picked && <span className="text-[20px] font-normal text-muted">· 只看{picked}</span>}
       </h2>
-      <p className="mt-3 text-[22px]">
-        <b className="text-[26px]">{hits.length}</b> 門課，在 <b className="text-[26px]">{byCount.length}</b> 個區上課
-        {picked && <span className="text-muted"> · 目前只看{picked}</span>}
-      </p>
 
-      {byCount.length > 0 && (
+      {SHOW_DISTRICT_PILLS && byCount.length > 0 && (
         <div role="radiogroup" aria-label="在哪裡上課" className="mt-2">
           <p className="mb-1.5">在哪裡上課（點一區只看那區）</p>
           <div className="flex flex-wrap gap-2">
@@ -73,17 +95,48 @@ export function TopicResults({ data }: { data: AppData }) {
         </div>
       )}
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[11fr_9fr]">
-        <section aria-label="課程列表">
+      <MyLocationBar sortNear onSortNear={() => {}} minimal />
+
+      <div className="mt-3 grid grid-cols-1 lg:mt-5 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:gap-8">
+        {/* 手機：地圖佔滿寬、高度留出下面清單露出的一截；桌機：地圖在右邊、捲動時釘住 */}
+        <aside aria-label="地圖" className="-mx-4 lg:sticky lg:top-4 lg:order-2 lg:mx-0 lg:self-start">
+          {picked && (
+            <div className="px-4 lg:px-0">
+              <button type="button" onClick={() => update({ district: null })}
+                className="mb-3 min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary font-bold">看全部地區</button>
+            </div>
+          )}
+          {SHOW_DISTRICT_MAP ? (
+            <div className="px-4 lg:px-0">
+              <DistrictMap map={data.map} counts={counts} picked={picked} near={has} focus={has.size ? has : null}
+                onPick={(d) => update({ district: d })} />
+              <p className="mt-2 text-[18px] text-muted">
+                淡黃＝有這個主題的課，灰色＝沒有；區名下的數字是課數。點一區只看那區的課，再點一次取消。
+              </p>
+            </div>
+          ) : (
+            <BubbleMap items={bubbles} onPick={pickArea} />
+          )}
+        </aside>
+
+        <ListSheet title={<>
+          {list.length} 門課・在 {groups.length} 個區
+          {me && list.length > 0 && <span className="text-[18px] font-normal text-muted">，近的排前面</span>}
+        </>}>
           {!list.length ? (
-            <p className="font-bold">這個條件下沒有課。<span className="font-normal">可以打開「篩選條件」放寬一點，或換一個主題。</span></p>
+            <p className="font-bold">這個條件下沒有課。<span className="font-normal">可以按右上角的篩選按鈕放寬一點，或換一個主題。</span></p>
           ) : (
             <>
-              {list.slice(0, shown).map((c) => <CourseCard key={c.id} c={c} today={today} />)}
-              {list.length > shown && (
+              {groups.slice(0, shown).map((g, i) => (
+                <div key={g.key} id={areaId(g.key)} tabIndex={-1} className={`scroll-mt-20 outline-none ${i ? 'mt-8' : ''}`}>
+                  <PlaceHeader g={g} active={active === g.key} distLabel="最近一門離你" />
+                  <CourseCarousel rows={g.rows} today={today} label={g.title} />
+                </div>
+              ))}
+              {more > 0 && (
                 <button type="button" onClick={() => setShown(shown + PAGE)}
-                  className="min-h-tap rounded-full border-[1.5px] border-ink bg-card px-5 font-bold hover:bg-soft">
-                  再顯示 {Math.min(PAGE, list.length - shown)} 門（還有 {list.length - shown} 門）
+                  className="mt-8 min-h-tap rounded-full border-[1.5px] border-ink bg-card px-5 font-bold hover:bg-soft">
+                  再顯示 {Math.min(PAGE, more)} 區（還有 {more} 區）
                 </button>
               )}
             </>
@@ -93,22 +146,12 @@ export function TopicResults({ data }: { data: AppData }) {
               <summary className="flex min-h-tap cursor-pointer items-center px-4 font-bold">
                 另外 {unsureList.length} 門時間沒寫，請打電話確認
               </summary>
-              <div className="px-3 pt-1">{unsureList.map((c) => <CourseCard key={c.id} c={c} today={today} />)}</div>
+              <div className="px-3 pt-1 pb-3">
+                <CourseCarousel rows={unsureList} today={today} label="時間沒寫的課" bleed={false} />
+              </div>
             </details>
           )}
-        </section>
-
-        <aside aria-label="地圖" className="lg:sticky lg:top-4 lg:self-start">
-          {picked && (
-            <button type="button" onClick={() => update({ district: null })}
-              className="mb-3 min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary font-bold">看全部地區</button>
-          )}
-          <DistrictMap map={data.map} counts={counts} picked={picked} near={has} focus={has.size ? has : null}
-            onPick={(d) => update({ district: d })} />
-          <p className="mt-2 text-[18px] text-muted">
-            淡黃＝有這個主題的課，灰色＝沒有；區名下的數字是課數。點一區只看那區的課，再點一次取消。
-          </p>
-        </aside>
+        </ListSheet>
       </div>
 
       <FilterDrawer open={drawer} onClose={() => setDrawer(false)} filters={filters} onChange={update} resultCount={hits.length} />

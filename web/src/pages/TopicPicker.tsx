@@ -50,13 +50,14 @@ export function TopicPicker({ data }: { data: AppData }) {
 
       <form role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}
         className="mx-auto mb-6 flex max-w-[720px] items-center gap-2">
-        <label className="flex min-h-[60px] flex-1 items-center gap-2 rounded-full border-[1.5px] border-ink bg-card px-4
+        <label className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2 rounded-full border-[1.5px] border-ink bg-card px-4
           focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
           <Icon name="search" className="text-[28px]" />
           <span className="sr-only">搜尋課程</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
             placeholder="打課名或地點，例如：手機、唱歌、東區"
-            className="min-w-0 flex-1 bg-transparent text-[20px] outline-none placeholder:text-muted
+            size={1}
+            className="w-0 min-w-0 flex-1 bg-transparent text-[20px] outline-none placeholder:text-muted
               [&::-webkit-search-cancel-button]:hidden" />
           {q && (
             <button type="button" onClick={() => setQ('')} aria-label="清除搜尋"

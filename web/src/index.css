@@ -25,6 +25,8 @@ body { @apply bg-bg text-text font-sans leading-relaxed antialiased; }
   font-family: "Material Symbols Rounded";
   font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal;
   text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+  /* 字型還沒載入前會先排出英文名（例如 volunteer_activism），鎖成一個字寬，避免撐寬頁面讓 iOS Safari 整頁縮小 */
+  width: 1em; height: 1em; overflow: hidden;
   font-feature-settings: "liga"; -webkit-font-smoothing: antialiased;
 }
 
@@ -35,3 +37,28 @@ input[type="search"]:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* 左右滑動的卡片：不顯示捲軸（有上一門／下一門按鈕） */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* 地圖上的區泡泡（BubbleMap）：圈裡白色數字＋白邊＋陰影，下面白底區名標籤。
+   外框不吃點擊（透明的地方不要擋到旁邊的泡泡），只有圈和標籤可以點 */
+.bubble-icon { pointer-events: none; }
+.bubble-pin { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bubble-dot, .bubble-label { pointer-events: auto; cursor: pointer; }
+.bubble-dot {
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  border: 3px solid #fff; box-shadow: 0 3px 8px rgba(36, 34, 35, 0.35);
+  color: #fff; font-family: var(--font-sans); font-size: 26px; font-weight: 700; line-height: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); /* 淡色的圈上白字也看得清楚 */
+}
+.bubble-label {
+  padding: 2px 10px; border-radius: 9999px; background: #fff; border: 1px solid rgba(36, 34, 35, 0.25);
+  box-shadow: 0 1px 4px rgba(36, 34, 35, 0.2);
+  font-family: var(--font-sans); font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--color-text);
+  white-space: nowrap;
+}
+.leaflet-marker-icon.bubble-icon:focus-visible .bubble-dot { outline: 3px solid var(--color-ink); outline-offset: 2px; }

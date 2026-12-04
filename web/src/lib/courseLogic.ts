@@ -18,7 +18,16 @@ export interface Course {
   dates: string[]          // YYYY-MM-DD，已排序
   source_type: SourceType
   source_urls: string[]
+  /** 上課地點座標（geocode_venues.py）；線上課、外縣市校外教學、還沒查的是 null */
+  lat?: number | null
+  lng?: number | null
+  /** 座標精準度：address 門牌／street 路名或村里／place 地名／center 中心本部／approx 大概位置／manual 人工／trip 外縣市／online 線上 */
+  geo?: GeoPrecision | null
+  /** 確切地址，點地點開 Google 地圖時拿去搜尋；不知道是 null */
+  address?: string | null
 }
+
+export type GeoPrecision = 'address' | 'street' | 'place' | 'center' | 'approx' | 'manual' | 'trip' | 'online'
 
 export type Status = 'upcoming' | 'ongoing' | 'ended' | 'unknown'
 export type StatusFilter = 'ongoing' | 'week' | 'upcoming'

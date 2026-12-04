@@ -154,10 +154,13 @@ def repair_page_url(url: str | None, feedback_id: str | None, center_url: str,
     return center_url.rstrip("/") + f"/posts/{num}"
 
 
-def sanitize_post(post: dict, is_group: bool, is_course=None) -> dict:
+def sanitize_post(post: dict, is_group: bool, is_course=None, keep_media=None, staff=()) -> dict:
     """把 agentic-facebook 的一則貼文轉成去識別化的版本。已經處理過的貼文原樣回傳。
 
     is_course：判斷內文是不是課程貼文的函式。社團貼文不是課程的話，內文整段不留。
+    keep_media：判斷內文像不像課表的函式。像課表的貼文才保留圖片網址，讓 run_daily.py 馬上下載；
+    其他貼文（多半是長輩的活動照片）只留數量。社團裡的課表也常由「匿名參與者」或一般成員帳號發，
+    所以不看發文者是誰。
     """
     if post.get("_deidentified"):
         return post
@@ -169,20 +172,27 @@ def sanitize_post(post: dict, is_group: bool, is_course=None) -> dict:
 
     media = post.get("media") or []
     shared = post.get("shared_post")
+    # 粉專頁面上的貼文都是中心自己發的；社團的發文者一律換成代號
+    author = "中心" if not is_group else pseudonym(post.get("author_id"), post.get("author_name"))
+    keep = keep_media is not None and keep_media(text)
     clean = {
         "_deidentified": True,
         "id": post.get("id"),
         "url": _clean_url(post.get("url"), is_group),
         "type": post.get("type") or "",
         "is_pinned": bool(post.get("is_pinned")),
-        # 粉專頁面上的貼文都是中心自己發的；社團的發文者一律換成代號
-        "author": "中心" if not is_group else pseudonym(post.get("author_id"), post.get("author_name")),
+        "author": author,
         "created_at": post.get("created_at"),
         "edited_at": post.get("edited_at"),
         "text": text,
         "text_dropped": text_dropped,
         "media_count": len(media),
         "media_kinds": sorted({(m or {}).get("kind") or "unknown" for m in media}),
+        # 圖片網址會過期又綁定登入帳號：下載後 run_daily.py 會拿掉網址，只留本機路徑
+        # 寬或高不到 400 像素的是貼圖、頭像，不是課表
+        "media": [{"kind": m.get("kind"), "url": m.get("url")}
+                  for m in media if isinstance(m, dict) and m.get("url")
+                  and min(m.get("width") or 9999, m.get("height") or 9999) >= 400] if keep else [],
         "links": [
             {"url": (link or {}).get("url"), "title": scrub_text((link or {}).get("title"))}
             for link in (post.get("links") or [])
@@ -200,14 +210,14 @@ def sanitize_post(post: dict, is_group: bool, is_course=None) -> dict:
     return clean
 
 
-def sanitize_file(path: Path, is_group: bool, is_course=None) -> int:
+def sanitize_file(path: Path, is_group: bool, is_course=None, keep_media=None, staff=()) -> int:
     """就地改寫一個 raw JSON 檔。回傳處理了幾則。原始內容不會留下備份。"""
     import json
 
     items = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(items, list):
         items = [items]
-    cleaned = [sanitize_post(p, is_group, is_course) for p in items if isinstance(p, dict)]
+    cleaned = [sanitize_post(p, is_group, is_course, keep_media, staff) for p in items if isinstance(p, dict)]
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(cleaned, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(path)

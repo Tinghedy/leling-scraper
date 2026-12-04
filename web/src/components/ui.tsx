@@ -38,6 +38,19 @@ export const BackLink = ({ to, children }: { to: string; children: ReactNode }) 
   </Link>
 )
 
+/** 篩選按鈕：右上角的圓形圖示（收起來省空間），有選條件時角落顯示數字 */
+export const FilterButton = ({ count, onClick }: { count: number; onClick: () => void }) => (
+  <button type="button" onClick={onClick} aria-label={count ? `篩選條件，已選 ${count} 項` : '篩選條件'} title="篩選條件"
+    className="relative inline-flex size-tap shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-card
+      hover:bg-primary">
+    <Icon name="tune" className="text-[26px]" />
+    {count > 0 && (
+      <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-6 rounded-full border-[1.5px] border-ink bg-primary
+        px-1 text-center text-[15px] leading-5 font-bold">{count}</span>
+    )}
+  </button>
+)
+
 export const Header = () => (
   <header className="mx-auto max-w-[1180px] px-4 pt-4 pb-2 sm:px-8 sm:pt-6">
     <Link to="/" className="text-[24px] font-bold no-underline sm:text-[30px]">台南樂齡課程搜尋</Link>
