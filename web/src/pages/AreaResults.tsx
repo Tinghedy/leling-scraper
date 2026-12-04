@@ -18,8 +18,8 @@ function HomePicker({ districts, onPick, onSkip }: { districts: string[]; onPick
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
       <div className="mt-2"><BackLink to="/">回首頁</BackLink></div>
-      <h2 className="mt-6 text-[26px] font-bold">你住在哪一區？</h2>
-      <p className="mt-1 mb-4">選了以後，先列出你住的區和隔壁幾區的課。</p>
+      <h2 className="mt-6 text-center text-[26px] font-bold">你住在哪一區？</h2>
+      <p className="mt-1 mb-4 text-center">選了以後，先列出你住的區和隔壁幾區的課。</p>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:gap-3">
         {districts.map((d) => (
           <button key={d} type="button" onClick={() => onPick(d)}

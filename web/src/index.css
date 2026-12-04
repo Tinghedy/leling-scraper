@@ -29,6 +29,8 @@ body { @apply bg-bg text-text font-sans leading-relaxed antialiased; }
 }
 
 :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+/* 搜尋框：焦點框畫在外層的圓角框上（focus-within），輸入框本身不再畫一圈 */
+input[type="search"]:focus-visible { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

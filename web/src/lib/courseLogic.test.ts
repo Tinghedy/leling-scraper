@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyFilters, badge, compareCourses, type Course, matches, NO_FILTERS, sessionsText, status, statusOk,
+  applyFilters, badge, compareCourses, type Course, matches, NO_FILTERS, searchCourses, sessionsText, status, statusOk,
   todayTpe, weekEnd, whenText,
 } from './courseLogic'
 
@@ -73,5 +73,19 @@ describe('文字', () => {
     expect(sessionsText(base)).toBe('共 3 堂（10/1～12/31）')
     expect(badge(base, TODAY)).toEqual(['ongoing', '進行中 · 下一堂 12/3'])
     expect(badge(base, '2026-12-03')).toEqual(['ongoing', '進行中 · 今天上課'])
+  })
+})
+
+describe('searchCourses', () => {
+  const mk = (id: number, course_name: string, venue: string | null = null): Course => ({
+    id, course_name, center: '東區樂齡學習中心', district: '東區', venue, weekday: [], start_time: null, end_time: null,
+    time_slot: null, domain: null, dates: [], source_type: 'moe_doc', source_urls: [],
+  })
+  const rows = [mk(1, '樂齡太極拳'), mk(2, '手機攝影', '臺南市東區公所'), mk(3, '烏克麗麗')]
+  it('比對課名、地點，臺／台視為相同，每個字都要中', () => {
+    expect(searchCourses(rows, '太極').map((c) => c.id)).toEqual([1])
+    expect(searchCourses(rows, '台南 手機').map((c) => c.id)).toEqual([2])
+    expect(searchCourses(rows, '東區').length).toBe(3)
+    expect(searchCourses(rows, '  ')).toEqual([])
   })
 })

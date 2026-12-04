@@ -159,3 +159,14 @@ export function missingText(c: Course): string | null {
   if (noClock) return '上課時間沒寫'
   return null
 }
+
+/** 關鍵字搜尋：課名、中心、地點、區名；空白分開的每個字都要出現（不分大小寫，忽略「臺／台」差異） */
+export function searchCourses(rows: Course[], q: string): Course[] {
+  const norm = (s: string) => s.toLowerCase().replaceAll('臺', '台')
+  const words = norm(q).split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return rows.filter((c) => {
+    const hay = norm([c.course_name, c.center, c.venue, c.district].filter(Boolean).join(' '))
+    return words.every((w) => hay.includes(w))
+  })
+}
