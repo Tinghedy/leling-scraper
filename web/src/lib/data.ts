@@ -10,7 +10,11 @@ export interface MapDistrict {
   lines: string[]
 }
 export interface TainanMap { width: number; height: number; districts: MapDistrict[] }
-export interface Meta { updated: string; neighbors: Record<string, string[]> }
+export interface Meta {
+  updated: string; neighbors: Record<string, string[]>
+  /** 每區地圖泡泡放的位置（那區樂齡中心的 [lat, lng]） */
+  anchors?: Record<string, [number, number]>
+}
 export interface AppData { courses: Course[]; meta: Meta; map: TainanMap }
 
 let cache: Promise<AppData> | null = null
