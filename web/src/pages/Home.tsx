@@ -21,6 +21,9 @@ export function Home() {
           </div>
         ))}
       </div>
+      <Link to="/galaxy" className="mt-8 inline-flex min-h-tap items-center gap-2 font-bold">
+        <Icon name="bubble_chart" />還沒想好？先看看有哪些課
+      </Link>
     </main>
   )
 }

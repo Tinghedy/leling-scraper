@@ -5,6 +5,7 @@ import { Header, Icon } from './components/ui'
 import { useAppData } from './lib/data'
 import { LocationProvider } from './lib/location'
 import { AreaResults } from './pages/AreaResults'
+import { GalaxyPage } from './pages/GalaxyPage'
 import { Home } from './pages/Home'
 import { TopicPicker } from './pages/TopicPicker'
 import { TopicResults } from './pages/TopicResults'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/topic" element={<TopicPicker data={data} />} />
           <Route path="/topic/:topic" element={<TopicResults data={data} />} />
           <Route path="/area" element={<AreaResults data={data} />} />
+          <Route path="/galaxy" element={<GalaxyPage data={data} />} />
           <Route path="*" element={<Home />} />
         </Routes>
       )}
