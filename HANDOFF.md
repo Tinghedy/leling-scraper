@@ -131,3 +131,12 @@ xcrun simctl openurl booted http://localhost:5173
 - 本專案：網站資料、`web/` 的課程卡片（沒資訊的欄位不顯示、「建議打電話向中心確認」）、依地區頁上方精簡、HANDOFF.md。
 - `leling-courses`：`data/moe_columns.json`、`vision_results.jsonl`（output/ 不 commit）。
 - 人工複查清單變成 79 門（原本 49），還沒看原因：`leling-courses/output/review`。
+
+### 進度（2026-12-10）
+- 用新的安全模式抓完剩下 5 間：玉井、龍崎、新營、示範中心、北區鎮北。指令是 `run_daily.py --safe --only 玉井,龍崎,新營,示範,鎮北`，FB 沒有跳安全檢查。
+  - `--safe` 做的事：粉專開看得到的瀏覽器慢慢捲（passive＋headed）、社團請求間隔 3–6 秒、一次只抓 30 則、中心之間等 5–10 分鐘、開抓前先確認登入。
+  - `--only` 可以用逗號一次指定多間。
+- 新貼文 37 則已讀完寫進 `vision_results.jsonl`，共 11 門課：新營成果展的 5 堂體驗課、鎮北 5 筆上課紀錄、示範中心明年一月的烘焙新班。
+  - 玉井 25 則是 115 年課程的成果報告，課名和拓點都有，但沒有日期，記成沒有課程。之後做「興趣地圖」時可以回頭用。
+- 網站資料：1460 列 → 合併成 1110 門。測試 27 個通過，build 成功。
+- 以後抓 FB 建議都加 `--safe`，一天只跑一批。

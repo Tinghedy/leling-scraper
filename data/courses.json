@@ -7865,6 +7865,48 @@
   "district": "北區",
   "lat": 23.013856,
   "lng": 120.199923,
+  "course_name": "敲醒活力・樂齡節奏體適能",
+  "weekday": [],
+  "start_time": null,
+  "end_time": null,
+  "time_slot": null,
+  "start_date": null,
+  "end_date": null,
+  "dates": [],
+  "venue": null,
+  "domain": "健康運動",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0iyXJxYRLqC78Hq6Cj4uF8mwgCjzfwA7c8Cj9gygFhpVgQe4PinFShKoehVtvwaevl&id=61592811089797",
+  "source_type": "fb_post",
+  "post_date": "2026-11-18"
+ },
+ {
+  "center": "北區鎮北樂齡學習中心(優先區)",
+  "district": "北區",
+  "lat": 23.013856,
+  "lng": 120.199923,
+  "course_name": "敲醒活力・樂齡節奏體適能",
+  "weekday": [],
+  "start_time": null,
+  "end_time": null,
+  "time_slot": null,
+  "start_date": null,
+  "end_date": null,
+  "dates": [],
+  "venue": null,
+  "domain": "健康運動",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02Gc2yJxTXarCMF9LpCUoP7JsTuSpiSqfwswTRLSj1NVnHEJMn2LZmBNmw8W58JdMzl&id=61592811089797",
+  "source_type": "fb_post",
+  "post_date": "2026-11-10"
+ },
+ {
+  "center": "北區鎮北樂齡學習中心(優先區)",
+  "district": "北區",
+  "lat": 23.013856,
+  "lng": 120.199923,
   "course_name": "甜點手作課（手作地瓜球）",
   "weekday": [],
   "start_time": null,
@@ -7880,6 +7922,69 @@
   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02bk2QNnk3MLVAB9mb9C1Msp8PFfZe6vaM8C41AEZ1yPXkQWjUZBicWxgcVUeAEoWUl&id=61592811089797",
   "source_type": "fb_post",
   "post_date": "2026-10-01"
+ },
+ {
+  "center": "北區鎮北樂齡學習中心(優先區)",
+  "district": "北區",
+  "lat": 23.013856,
+  "lng": 120.199923,
+  "course_name": "遊戲活化大腦，防失智",
+  "weekday": [],
+  "start_time": null,
+  "end_time": null,
+  "time_slot": null,
+  "start_date": null,
+  "end_date": null,
+  "dates": [],
+  "venue": null,
+  "domain": "健康運動",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0KnP7X3iAGMHwcimuCkQdwPAQnTJqo4dJGuvC4ZvsNbRhxVuf8kx7GEAjv6nAJEdjl&id=61592811089797",
+  "source_type": "fb_post",
+  "post_date": "2026-11-13"
+ },
+ {
+  "center": "北區鎮北樂齡學習中心(優先區)",
+  "district": "北區",
+  "lat": 23.013856,
+  "lng": 120.199923,
+  "course_name": "音樂有氧增心肺",
+  "weekday": [],
+  "start_time": null,
+  "end_time": null,
+  "time_slot": null,
+  "start_date": null,
+  "end_date": null,
+  "dates": [],
+  "venue": null,
+  "domain": "音樂表演",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02Fg5tCqcryCKT7DHE3D82aspjmFnxTT2o5tYoGra2akExrQdvsz79qm6gEAY97BC3l&id=61592811089797",
+  "source_type": "fb_post",
+  "post_date": "2026-11-05"
+ },
+ {
+  "center": "北區鎮北樂齡學習中心(優先區)",
+  "district": "北區",
+  "lat": 23.013856,
+  "lng": 120.199923,
+  "course_name": "音樂有氧增心肺（十一月最後一堂）",
+  "weekday": [],
+  "start_time": null,
+  "end_time": null,
+  "time_slot": null,
+  "start_date": null,
+  "end_date": null,
+  "dates": [],
+  "venue": null,
+  "domain": "音樂表演",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0RjNqEWZJpgCHmzSvJ1Hby1YiFFTkV1iocnidnmoksiMx3FfMGHzc9RSSYFVeFgC8l&id=61592811089797",
+  "source_type": "fb_post",
+  "post_date": "2026-11-26"
  },
  {
   "center": "北門區樂齡學習中心",
@@ -24638,6 +24743,31 @@
   "district": "新營區",
   "lat": 23.317069,
   "lng": 120.31933,
+  "course_name": "墊上嬋柔身體察覺（成果展體驗）",
+  "weekday": [
+   "六"
+  ],
+  "start_time": "09:00",
+  "end_time": "13:00",
+  "time_slot": "morning",
+  "start_date": "2026-11-07",
+  "end_date": "2026-11-07",
+  "dates": [
+   "2026-11-07"
+  ],
+  "venue": "大宏社區活動中心",
+  "domain": null,
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/darhongood/posts/pfbid0mjjY6cycumPYLQ6tEhyXU2FmtvU9RHLQJUuE3dHEMvzWyVidXUGKtZmz2kdiAqYzl",
+  "source_type": "fb_post",
+  "post_date": "2026-11-04"
+ },
+ {
+  "center": "新營區樂齡學習中心",
+  "district": "新營區",
+  "lat": 23.317069,
+  "lng": 120.31933,
   "course_name": "椅子嬋柔體驗課（第一班）",
   "weekday": [
    "六"
@@ -24682,6 +24812,106 @@
   "source_url": "https://www.facebook.com/catbakegyro/posts/pfbid02TUA1mW5RwJEViXXhWoCyKRDs2fcpRDv2NdXM5t4Nem5K66spvocigQDrBFNVL7ETl",
   "source_type": "fb_post",
   "post_date": "2026-11-02"
+ },
+ {
+  "center": "新營區樂齡學習中心",
+  "district": "新營區",
+  "lat": 23.317069,
+  "lng": 120.31933,
+  "course_name": "植物精油滾珠瓶（成果展體驗）",
+  "weekday": [
+   "六"
+  ],
+  "start_time": "09:00",
+  "end_time": "13:00",
+  "time_slot": "morning",
+  "start_date": "2026-11-07",
+  "end_date": "2026-11-07",
+  "dates": [
+   "2026-11-07"
+  ],
+  "venue": "大宏社區活動中心",
+  "domain": null,
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/darhongood/posts/pfbid0mjjY6cycumPYLQ6tEhyXU2FmtvU9RHLQJUuE3dHEMvzWyVidXUGKtZmz2kdiAqYzl",
+  "source_type": "fb_post",
+  "post_date": "2026-11-04"
+ },
+ {
+  "center": "新營區樂齡學習中心",
+  "district": "新營區",
+  "lat": 23.317069,
+  "lng": 120.31933,
+  "course_name": "樂齡手作銅鑼燒（成果展體驗）",
+  "weekday": [
+   "六"
+  ],
+  "start_time": "09:00",
+  "end_time": "13:00",
+  "time_slot": "morning",
+  "start_date": "2026-11-07",
+  "end_date": "2026-11-07",
+  "dates": [
+   "2026-11-07"
+  ],
+  "venue": "大宏社區活動中心",
+  "domain": "藝術手作",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/darhongood/posts/pfbid0mjjY6cycumPYLQ6tEhyXU2FmtvU9RHLQJUuE3dHEMvzWyVidXUGKtZmz2kdiAqYzl",
+  "source_type": "fb_post",
+  "post_date": "2026-11-04"
+ },
+ {
+  "center": "新營區樂齡學習中心",
+  "district": "新營區",
+  "lat": 23.317069,
+  "lng": 120.31933,
+  "course_name": "筆墨揮毫寫春聯（成果展體驗）",
+  "weekday": [
+   "六"
+  ],
+  "start_time": "09:00",
+  "end_time": "13:00",
+  "time_slot": "morning",
+  "start_date": "2026-11-07",
+  "end_date": "2026-11-07",
+  "dates": [
+   "2026-11-07"
+  ],
+  "venue": "大宏社區活動中心",
+  "domain": null,
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/darhongood/posts/pfbid0mjjY6cycumPYLQ6tEhyXU2FmtvU9RHLQJUuE3dHEMvzWyVidXUGKtZmz2kdiAqYzl",
+  "source_type": "fb_post",
+  "post_date": "2026-11-04"
+ },
+ {
+  "center": "新營區樂齡學習中心",
+  "district": "新營區",
+  "lat": 23.317069,
+  "lng": 120.31933,
+  "course_name": "藝術創作學粉彩（成果展體驗）",
+  "weekday": [
+   "六"
+  ],
+  "start_time": "09:00",
+  "end_time": "13:00",
+  "time_slot": "morning",
+  "start_date": "2026-11-07",
+  "end_date": "2026-11-07",
+  "dates": [
+   "2026-11-07"
+  ],
+  "venue": "大宏社區活動中心",
+  "domain": "藝術手作",
+  "instructor": null,
+  "inferred_fields": [],
+  "source_url": "https://www.facebook.com/darhongood/posts/pfbid0mjjY6cycumPYLQ6tEhyXU2FmtvU9RHLQJUuE3dHEMvzWyVidXUGKtZmz2kdiAqYzl",
+  "source_type": "fb_post",
+  "post_date": "2026-11-04"
  },
  {
   "center": "新營區樂齡學習中心",
@@ -29301,6 +29531,38 @@
   "source_url": "https://moe.senioredu.moe.gov.tw/HomeSon/Tainan/TainanCenterMoreNews?seniorCenterMessageFileViewModel.enFormId=EIWEzmDZconkP13q39JGzw_c_c",
   "source_type": "moe_doc",
   "post_date": "2026-12-02"
+ },
+ {
+  "center": "樂齡學習示範中心",
+  "district": "麻豆區",
+  "lat": 23.148966,
+  "lng": 120.238331,
+  "course_name": "烘焙班（自主社團，新班）",
+  "weekday": [
+   "三"
+  ],
+  "start_time": null,
+  "end_time": null,
+  "time_slot": null,
+  "start_date": "2026-12-02",
+  "end_date": "2026-12-30",
+  "dates": [
+   "2026-12-02",
+   "2026-12-09",
+   "2026-12-16",
+   "2026-12-23",
+   "2026-12-30"
+  ],
+  "venue": "樂齡學習示範中心",
+  "domain": null,
+  "instructor": null,
+  "inferred_fields": [
+   "end_date",
+   "start_date"
+  ],
+  "source_url": "https://www.facebook.com/groups/1626387424174000/posts/4615763471903032/",
+  "source_type": "fb_post",
+  "post_date": "2026-12-01"
  },
  {
   "center": "樂齡學習示範中心",
