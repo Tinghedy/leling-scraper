@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { badge, type Course, missingText, sessionsText } from '../lib/courseLogic'
 import { distanceOf, distanceText, hasCoords, isRough } from '../lib/geo'
 import { useMyLocation } from '../lib/location'
+import { AskCourse } from './AskCourse'
 import { Icon } from './ui'
 
 const BADGE_STYLE = {
@@ -112,6 +113,7 @@ export const CourseCard = memo(function CourseCard({ c, today, className = 'mb-4
       {far && me && <Row icon="near_me">{far}</Row>}
       {miss && <Row icon="warning" warn>建議打電話向中心確認</Row>}
       <Sources urls={c.source_urls} />
+      <AskCourse c={c} />
     </article>
   )
 })

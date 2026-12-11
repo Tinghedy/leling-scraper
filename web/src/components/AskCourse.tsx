@@ -1,0 +1,114 @@
+// 課程卡片最下面的「問問這堂課」：點開 → 點常見問題或自己打字 → 根據中心臉書貼文回答。
+// 貼文沒寫的，Gemini 會老實說「建議打電話問」，不會編答案。
+import { useEffect, useId, useRef, useState } from 'react'
+import { type Answer, askCourse, EXAMPLES } from '../lib/ask/ask'
+import type { Course } from '../lib/courseLogic'
+import { speak } from '../lib/voice/runner'
+import { Icon } from './ui'
+
+type State =
+  | { kind: 'idle' }
+  | { kind: 'asking'; q: string }
+  | { kind: 'answered'; q: string; a: Answer }
+  | { kind: 'error'; q: string }
+
+const btn = 'min-h-tap rounded-xl border-[1.5px] border-ink px-3 text-left hover:bg-soft'
+
+/** 「2026-10-28」→「10月28日」 */
+const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`
+
+export function AskCourse({ c }: { c: Course }) {
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const [st, setSt] = useState<State>({ kind: 'idle' })
+  const talk = useRef<AbortController | null>(null)
+  const id = useId()
+  useEffect(() => () => { talk.current?.abort(); window.speechSynthesis?.cancel() }, [])
+
+  const ask = (q: string) => {
+    q = q.trim()
+    if (!q || st.kind === 'asking') return
+    setSt({ kind: 'asking', q })
+    setText('')
+    askCourse(c, q).then((a) => setSt({ kind: 'answered', q, a }), () => setSt({ kind: 'error', q }))
+  }
+
+  const read = (s: string) => {
+    talk.current?.abort()
+    window.speechSynthesis?.cancel()
+    talk.current = new AbortController()
+    void speak(s, talk.current.signal)
+  }
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)}
+        className="mt-3 flex min-h-tap w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-ink bg-soft font-bold text-soft-text hover:bg-primary hover:text-text">
+        <Icon name="forum" className="text-[24px]" />問問這堂課
+      </button>
+    )
+  }
+
+  return (
+    <section aria-label="問問這堂課" className="mt-3 rounded-2xl border-[1.5px] border-ink bg-bg p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-bold">想知道這堂課的什麼？</p>
+        <button type="button" onClick={() => { talk.current?.abort(); setOpen(false) }} aria-label="收起問問這堂課"
+          className="-mt-2 -mr-2 grid size-tap shrink-0 place-items-center rounded-full hover:bg-soft">
+          <Icon name="close" className="text-[26px]" />
+        </button>
+      </div>
+      <p className="mt-1 text-[18px] text-muted">會從中心的臉書貼文找答案，貼文沒寫的會老實告訴您。</p>
+
+      <div aria-live="polite">
+        {st.kind === 'asking' && (
+          <p className="mt-3 flex items-center gap-2"><Icon name="hourglass_top" className="animate-pulse text-[24px]" />正在看貼文找「{st.q}」…</p>
+        )}
+        {st.kind === 'error' && (
+          <div className="mt-3">
+            <p className="font-bold text-warn">網路好像不太順，沒問到。</p>
+            <button type="button" onClick={() => ask(st.q)} className={`${btn} mt-2 bg-card`}>再試一次</button>
+          </div>
+        )}
+        {st.kind === 'answered' && (
+          <div className="mt-3 rounded-xl border-[1.5px] border-ink bg-card p-3">
+            <p className="text-[18px] text-muted">您問：{st.q}</p>
+            <p className="mt-1 text-[22px] leading-snug">{st.a.answer}</p>
+            <div className="mt-2 flex flex-wrap gap-x-4">
+              <button type="button" onClick={() => read(st.a.answer)} className="flex min-h-tap items-center gap-1.5 rounded-lg text-muted hover:bg-soft">
+                <Icon name="volume_up" className="text-[24px]" /><span className="underline underline-offset-4">唸給我聽</span>
+              </button>
+              {st.a.sources.map((s) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noopener" className="flex min-h-tap items-center gap-1.5 rounded-lg text-muted hover:bg-soft">
+                  <Icon name="link" className="text-[24px]" /><span className="underline underline-offset-4">看 {md(s.date)} 的貼文</span>
+                  <Icon name="open_in_new" className="text-[20px]" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {st.kind !== 'asking' && (
+        <>
+          <p className="mt-4 text-muted">{st.kind === 'answered' ? '還想問什麼？點一個：' : '點一個常見問題：'}</p>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {EXAMPLES.map((q) => (
+              <button key={q} type="button" onClick={() => ask(q)} className={`${btn} bg-card`}>{q}</button>
+            ))}
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); ask(text) }} className="mt-3">
+            <label htmlFor={id} className="text-muted">或自己打：</label>
+            <div className="mt-1 flex gap-2">
+              <input id={id} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="send" maxLength={100}
+                placeholder="例如：穿什麼"
+                className="min-h-[56px] min-w-0 flex-1 rounded-xl border-[1.5px] border-ink bg-card px-3 text-[20px] placeholder:text-muted" />
+              <button type="submit" disabled={!text.trim()}
+                className="min-h-tap shrink-0 rounded-xl border-[1.5px] border-ink bg-primary px-4 font-bold disabled:opacity-50">問</button>
+            </div>
+          </form>
+        </>
+      )}
+    </section>
+  )
+}

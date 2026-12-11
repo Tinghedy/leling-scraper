@@ -90,6 +90,8 @@ Streamlit 版 `app.py` 還留著，可以當對照組。路徑 B「依地區找�
 ```bash
 # 資料有更新時重新產生前端資料（專案根目錄）
 venv/bin/python export_web_data.py
+# 「問問這堂課」用的貼文（FB 原文，只在本機、不進 git）
+venv/bin/python export_posts.py
 
 # React
 cd web
