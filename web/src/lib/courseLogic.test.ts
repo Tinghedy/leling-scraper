@@ -88,4 +88,9 @@ describe('searchCourses', () => {
     expect(searchCourses(rows, '東區').length).toBe(3)
     expect(searchCourses(rows, '  ')).toEqual([])
   })
+  it('「或」：有任一個就算，可以和空白（都要有）一起用', () => {
+    expect(searchCourses(rows, '太極或烏克').map((c) => c.id)).toEqual([1, 3])
+    expect(searchCourses(rows, '東區 太極或手機').map((c) => c.id)).toEqual([1, 2])
+    expect(searchCourses(rows, '或').length).toBe(3)
+  })
 })

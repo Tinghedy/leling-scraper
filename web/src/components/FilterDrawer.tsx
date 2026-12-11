@@ -36,12 +36,12 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount, sh
         <div className="flex-1 overflow-y-auto px-5">
           <PillGroup label="星期">
             {WEEKDAYS.map((w) => (
-              <Pill key={w} pressed={filters.weekday.includes(w)} onClick={() => onChange({ weekday: toggle(filters.weekday, w) })}>週{w}</Pill>
+              <Pill key={w} agent={`weekday-${w}`} pressed={filters.weekday.includes(w)} onClick={() => onChange({ weekday: toggle(filters.weekday, w) })}>週{w}</Pill>
             ))}
           </PillGroup>
           <PillGroup label="時段">
             {(Object.keys(SLOTS) as Slot[]).map((s) => (
-              <Pill key={s} pressed={filters.slot.includes(s)} onClick={() => onChange({ slot: toggle(filters.slot, s) })}>{SLOTS[s]}</Pill>
+              <Pill key={s} agent={`slot-${s}`} pressed={filters.slot.includes(s)} onClick={() => onChange({ slot: toggle(filters.slot, s) })}>{SLOTS[s]}</Pill>
             ))}
           </PillGroup>
           {showTopic && (
@@ -51,7 +51,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount, sh
                 <Icon name="apps" className="text-[22px]" />全部
               </Pill>
               {DOMAINS.map((t) => (
-                <Pill key={t} pressed={filters.topic.includes(t)} onClick={() => onChange({ topic: toggle(filters.topic, t) })}>
+                <Pill key={t} agent={`topic-${t}`} pressed={filters.topic.includes(t)} onClick={() => onChange({ topic: toggle(filters.topic, t) })}>
                   <Icon name={TOPIC_ICONS[t]} className="text-[22px]" />{t}
                 </Pill>
               ))}
@@ -59,7 +59,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount, sh
           )}
           <PillGroup label="狀態">
             {(Object.keys(STATUS_FILTERS) as StatusFilter[]).map((s) => (
-              <Pill key={s} pressed={filters.status.includes(s)} onClick={() => onChange({ status: toggle(filters.status, s) })}>{STATUS_FILTERS[s]}</Pill>
+              <Pill key={s} agent={`status-${s}`} pressed={filters.status.includes(s)} onClick={() => onChange({ status: toggle(filters.status, s) })}>{STATUS_FILTERS[s]}</Pill>
             ))}
           </PillGroup>
           <label className="flex min-h-tap cursor-pointer items-center gap-3">
@@ -75,7 +75,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount, sh
           )}
         </div>
         <div className="border-t-[1.5px] border-ink p-4">
-          <button type="button" onClick={onClose}
+          <button type="button" onClick={onClose} data-agent="filter-done"
             className="min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary text-[22px] font-bold">
             看結果（{resultCount} 門）
           </button>

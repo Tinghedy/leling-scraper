@@ -13,7 +13,7 @@ export function Home() {
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-10">
         {CHOICES.map((c) => (
           <div key={c.to}>
-            <Link to={c.to} className="flex min-h-[104px] items-center justify-center gap-3 rounded-[20px] border-[1.5px] border-ink
+            <Link to={c.to} data-agent={c.to === '/topic' ? 'home-topic' : 'home-area'} className="flex min-h-[104px] items-center justify-center gap-3 rounded-[20px] border-[1.5px] border-ink
               bg-primary text-[26px] font-bold no-underline hover:brightness-95 sm:min-h-[140px] sm:text-[30px]">
               <Icon name={c.icon} className="text-[36px] sm:text-[48px]" />{c.title}
             </Link>

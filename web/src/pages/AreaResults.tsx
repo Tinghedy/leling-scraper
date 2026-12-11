@@ -40,13 +40,13 @@ function HomePicker({ districts, onPick, onSkip }: { districts: string[]; onPick
       <p className="mt-1 mb-4 text-center">選了以後，先列出你住的區和隔壁幾區的課。</p>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:gap-3">
         {districts.map((d) => (
-          <button key={d} type="button" onClick={() => onPick(d)}
+          <button key={d} type="button" onClick={() => onPick(d)} data-agent={`district-${d}`}
             className="min-h-[56px] rounded-xl border-[1.5px] border-ink bg-card text-[22px] font-bold hover:bg-soft">
             {d}
           </button>
         ))}
       </div>
-      <button type="button" onClick={onSkip} className="mt-6 inline-flex min-h-tap items-center gap-1 rounded-full px-3 underline hover:bg-soft">
+      <button type="button" onClick={onSkip} data-agent="district-all" className="mt-6 inline-flex min-h-tap items-center gap-1 rounded-full px-3 underline hover:bg-soft">
         先不選，看全台南的課<Icon name="arrow_forward" className="text-[22px]" />
       </button>
     </main>
@@ -150,7 +150,7 @@ export function AreaResults({ data }: { data: AppData }) {
 
       {/* 查無結果：放寬建議放在地圖上面，手機上一眼就看得到 */}
       {!v.shown.length && (
-        <div className="mt-4">
+        <div className="mt-4" data-agent="no-results">
           <p className="font-bold">這個條件下沒有課。<span className="font-normal">
             {relax.length ? '可以試試放寬一個條件：' : '請放寬條件。'}</span></p>
           <div className="mt-3 flex flex-col items-start gap-2">

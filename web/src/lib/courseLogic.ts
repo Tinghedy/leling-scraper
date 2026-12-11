@@ -176,6 +176,10 @@ export function searchCourses(rows: Course[], q: string): Course[] {
   if (!words.length) return []
   return rows.filter((c) => {
     const hay = norm([c.course_name, c.center, c.venue, c.district].filter(Boolean).join(' '))
-    return words.every((w) => hay.includes(w))
+    // 空白分開＝都要有；一個詞裡用「或」連起來＝有任一個就算（「東區 太極或瑜」＝東區的太極課或瑜珈課）
+    return words.every((w) => {
+      const alts = w.split('或').filter(Boolean)
+      return !alts.length || alts.some((a) => hay.includes(a))
+    })
   })
 }

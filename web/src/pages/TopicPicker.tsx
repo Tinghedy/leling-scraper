@@ -54,7 +54,7 @@ export function TopicPicker({ data }: { data: AppData }) {
           focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
           <Icon name="search" className="text-[28px]" />
           <span className="sr-only">搜尋課程</span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
+          <input type="search" value={q} data-agent="search" onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
             placeholder="打課名或地點，例如：手機、唱歌、東區"
             size={1}
             className="w-0 min-w-0 flex-1 bg-transparent text-[20px] outline-none placeholder:text-muted
@@ -74,7 +74,7 @@ export function TopicPicker({ data }: { data: AppData }) {
             「{q.trim()}」找到 <b className="text-[26px]">{found.length}</b> 門課
           </p>
           {!found.length ? (
-            <p className="font-bold">沒有找到。<span className="font-normal">換個說法試試，或清除搜尋，從下面的主題找。</span></p>
+            <p className="font-bold" data-agent="no-results">沒有找到。<span className="font-normal">換個說法試試，或清除搜尋，從下面的主題找。</span></p>
           ) : (
             <div>
               {found.slice(0, shown).map((c) => <CourseCard key={c.id} c={c} today={today} />)}

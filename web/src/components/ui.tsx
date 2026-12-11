@@ -7,12 +7,14 @@ export const Icon = ({ name, className = '' }: { name: string; className?: strin
 )
 
 /** 膠囊標籤：未選＝白底墨框；選中＝主色底粗體＋勾（不只靠顏色區分） */
-export function Pill({ pressed, onClick, children, role }: {
+export function Pill({ pressed, onClick, children, role, agent }: {
   pressed: boolean; onClick: () => void; children: ReactNode; role?: 'radio'
+  /** 語音找課的執行器用這個找到要點的按鈕 */
+  agent?: string
 }) {
   const a11y = role === 'radio' ? { role, 'aria-checked': pressed } : { 'aria-pressed': pressed }
   return (
-    <button type="button" onClick={onClick} {...a11y}
+    <button type="button" onClick={onClick} {...a11y} data-agent={agent}
       className={`inline-flex min-h-tap items-center gap-1.5 rounded-full border-[1.5px] border-ink px-4 text-text
         ${pressed ? 'bg-primary font-bold' : 'bg-card hover:bg-soft'}`}>
       {pressed && <span aria-hidden="true">✓</span>}
@@ -40,7 +42,7 @@ export const BackLink = ({ to, children }: { to: string; children: ReactNode }) 
 
 /** 篩選按鈕：右上角的圓形圖示（收起來省空間），有選條件時角落顯示數字 */
 export const FilterButton = ({ count, onClick }: { count: number; onClick: () => void }) => (
-  <button type="button" onClick={onClick} aria-label={count ? `篩選條件，已選 ${count} 項` : '篩選條件'} title="篩選條件"
+  <button type="button" onClick={onClick} data-agent="filter-open" aria-label={count ? `篩選條件，已選 ${count} 項` : '篩選條件'} title="篩選條件"
     className="relative inline-flex size-tap shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-card
       hover:bg-primary">
     <Icon name="tune" className="text-[26px]" />
