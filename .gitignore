@@ -22,3 +22,5 @@ moe/
 data/*
 # 例外：網站要用的課程資料。import_courses.py 已去識別化（無講師、課名地點去掉人名電話、無發文者）
 !data/courses.json
+# 例外：依課名語意判讀的主題對照表（只有課名和主題，export_web_data.py 用）
+!data/topic_semantic.json

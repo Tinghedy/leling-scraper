@@ -1,13 +1,16 @@
 // 依興趣找課，第一步：選主題，或直接打關鍵字搜尋。
-// 卡片上的數字＝目前篩選條件下看得到的課（預設不含已結束的），沒有課的主題不放。
+// 主題用樹狀圖（Treemap）顯示：面積＝目前篩選條件下看得到的課（預設不含已結束的），小方塊＝上午／下午／晚上各幾門。
+// 點方塊（或下面的主題按鈕）都是進到那個主題的課程清單。沒有課的主題不放。
 // 搜尋字放在網址 ?q=，有字就把主題卡片換成搜尋結果。
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CourseCard } from '../components/CourseCard'
+import { CourseTreemap, type TreemapGroup } from '../components/CourseTreemap'
 import { Icon, BackLink } from '../components/ui'
-import { applyFilters, compareCourses, searchCourses, todayTpe } from '../lib/courseLogic'
+import { applyFilters, compareCourses, searchCourses, SLOTS, todayTpe } from '../lib/courseLogic'
 import type { AppData } from '../lib/data'
-import { TOPIC_ICONS, TOPICS, topicLabel, topicOf } from '../lib/topics'
+import { pct } from '../lib/galaxy/treemap'
+import { TOPIC_COLORS, TOPIC_ICONS, TOPICS, topicLabel, topicOf } from '../lib/topics'
 import { useFilters } from '../lib/useFilters'
 
 const PAGE = 20
@@ -24,6 +27,21 @@ export function TopicPicker({ data }: { data: AppData }) {
   const counts: Record<string, number> = {}
   for (const c of visible) counts[topicOf(c)] = (counts[topicOf(c)] ?? 0) + 1
   const topics = TOPICS.filter((t) => counts[t])
+  const total = visible.length
+  const slotOrder = [SLOTS.morning, SLOTS.afternoon, SLOTS.evening, '時段未標示']
+  const treemapGroups: TreemapGroup[] = topics.map((t) => {
+    const parts = new Map<string, number>()
+    for (const c of visible) {
+      if (topicOf(c) !== t) continue
+      const slot = c.time_slot ? SLOTS[c.time_slot] : '時段未標示'
+      parts.set(slot, (parts.get(slot) ?? 0) + 1)
+    }
+    return {
+      id: t, label: topicLabel(t), color: TOPIC_COLORS[t], count: counts[t],
+      parts: slotOrder.filter((s) => parts.has(s)).map((s) => [s, parts.get(s)!]),
+    }
+  })
+  const navigate = useNavigate()
   const found = q.trim() ? searchCourses(visible, q).sort((a, b) => compareCourses(a, b, today)) : null
   // 預設不看已結束的課；搜得到但已結束的另外提示
   const endedHits = found && !filters.ended
@@ -99,17 +117,25 @@ export function TopicPicker({ data }: { data: AppData }) {
           </button>
         </section>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-5">
-          {topics.map((t) => (
-            <Link key={t} to={`/topic/${encodeURIComponent(t)}${keepNoQ()}`}
-              className="flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[20px] border-[1.5px] border-ink
-                bg-card px-2 py-3 text-center no-underline hover:bg-soft sm:min-h-[180px]">
-              <Icon name={TOPIC_ICONS[t]} className="text-[44px] sm:text-[52px]" />
-              <span className="text-[26px] leading-tight font-bold tracking-wide sm:text-[30px]">{topicLabel(t)}</span>
-              <span className="text-[17px] font-bold sm:text-[18px]">{counts[t]} 門</span>
-            </Link>
-          ))}
-        </div>
+        <section aria-label="依主題找課">
+          <p className="mb-3 text-muted">方塊越大、課越多；裡面的小方塊是上午、下午、晚上各有幾門。點方塊就能看這個主題的課。</p>
+          <CourseTreemap groups={treemapGroups}
+            onSelect={(t) => { void navigate(`/topic/${encodeURIComponent(t)}${keepNoQ()}`) }} />
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="全部主題">
+            {topics.map((t) => (
+              <li key={t}>
+                <Link to={`/topic/${encodeURIComponent(t)}${keepNoQ()}`}
+                  className="inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink bg-card px-4
+                    text-[18px] font-bold no-underline hover:bg-soft">
+                  <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-sm" style={{ background: TOPIC_COLORS[t] }} />
+                  <Icon name={TOPIC_ICONS[t]} className="text-[24px]" />
+                  {topicLabel(t)}
+                  <span className="font-normal text-muted">{counts[t]} 門・{pct(counts[t], total)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </main>
   )
