@@ -202,7 +202,7 @@ export function AreaResults({ data }: { data: AppData }) {
                     <div key={g.key} id={PLACE_PINS ? placeId(g.key) : areaId(g.key)} tabIndex={-1}
                       className={`scroll-mt-20 outline-none ${i ? 'mt-8' : ''}`}>
                       <PlaceHeader g={g} active={active === g.key} distLabel={PLACE_PINS ? '離你' : '最近一門離你'} />
-                      <CourseCarousel rows={g.rows} today={today} label={g.title} />
+                      <CourseCarousel rows={g.rows} label={g.title} />
                     </div>
                   ))}
                   {groups.length > budget && (
@@ -215,7 +215,7 @@ export function AreaResults({ data }: { data: AppData }) {
               ) : sections.map((s, i) => (
                 <div key={s.title}>
                   <SectionTitle s={s} first={i === 0} />
-                  {take(s.rows).map((c) => <CourseCard key={c.id} c={c} today={today} />)}
+                  {take(s.rows).map((c) => <CourseCard key={c.id} c={c} />)}
                 </div>
               ))}
               {left < 0 && (
@@ -235,7 +235,7 @@ export function AreaResults({ data }: { data: AppData }) {
                 {v.unsureSections.filter((s) => s.rows.length).map((s, i) => (
                   <div key={s.title}>
                     <SectionTitle s={s} first={i === 0} />
-                    <CourseCarousel rows={s.rows} today={today} label={s.title} bleed={false} />
+                    <CourseCarousel rows={s.rows} label={s.title} bleed={false} />
                   </div>
                 ))}
               </div>

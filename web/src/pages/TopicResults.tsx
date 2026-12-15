@@ -2,7 +2,7 @@
 // 地圖佔大半個畫面，每區一顆數字泡泡（課越多越紅）；清單在下面，只露出「24 門課・在 13 個區，上拉看清單」，往上滑就是清單。
 // 清單照區分組、每區一排左右滑動的卡片；點泡泡捲到那一區。篩選在右上角。
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
 import { type Bubble, BubbleMap } from '../components/BubbleMap'
 import { CourseCarousel } from '../components/CourseCarousel'
 import { DistrictMap } from '../components/DistrictMap'
@@ -34,6 +34,8 @@ export function TopicResults({ data }: { data: AppData }) {
   const { me } = useMyLocation()
   const { active, jump } = usePlaceJump(areaId)
   const today = todayTpe()
+  // 從卡片的主題標籤點進來的（例如在地區搜尋點「健康運動」）：左上角改成回原本那頁
+  const from = (useLocation().state as { from?: string } | null)?.from
 
   const { hits, unsure, counts } = useMemo(() => {
     const inTopic = data.courses.filter((c) => topicOf(c) === topic)
@@ -73,7 +75,8 @@ export function TopicResults({ data }: { data: AppData }) {
       {/* 手機上這列釘在上方，篩選隨時按得到 */}
       <div className="sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 bg-bg px-4 py-2
         shadow-[0_6px_8px_-6px_rgba(36,34,35,0.25)] sm:static sm:mx-0 sm:px-0 sm:shadow-none">
-        <BackLink to={`/topic${keep()}`}>換主題</BackLink>
+        {from ? <BackLink to={from}>{from.startsWith('/area') ? '回地區搜尋' : '返回'}</BackLink>
+          : <BackLink to={`/topic${keep()}`}>換主題</BackLink>}
         <FilterButton count={count} onClick={() => setDrawer(true)} />
       </div>
 
@@ -130,7 +133,7 @@ export function TopicResults({ data }: { data: AppData }) {
               {groups.slice(0, shown).map((g, i) => (
                 <div key={g.key} id={areaId(g.key)} tabIndex={-1} className={`scroll-mt-20 outline-none ${i ? 'mt-8' : ''}`}>
                   <PlaceHeader g={g} active={active === g.key} distLabel="最近一門離你" />
-                  <CourseCarousel rows={g.rows} today={today} label={g.title} />
+                  <CourseCarousel rows={g.rows} label={g.title} />
                 </div>
               ))}
               {more > 0 && (
@@ -147,7 +150,7 @@ export function TopicResults({ data }: { data: AppData }) {
                 另外 {unsureList.length} 門時間沒寫，請打電話確認
               </summary>
               <div className="px-3 pt-1 pb-3">
-                <CourseCarousel rows={unsureList} today={today} label="時間沒寫的課" bleed={false} />
+                <CourseCarousel rows={unsureList} label="時間沒寫的課" bleed={false} />
               </div>
             </details>
           )}

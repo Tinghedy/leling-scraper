@@ -77,7 +77,7 @@ export function TopicPicker({ data }: { data: AppData }) {
             <p className="font-bold" data-agent="no-results">沒有找到。<span className="font-normal">換個說法試試，或清除搜尋，從下面的主題找。</span></p>
           ) : (
             <div>
-              {found.slice(0, shown).map((c) => <CourseCard key={c.id} c={c} today={today} />)}
+              {found.slice(0, shown).map((c) => <CourseCard key={c.id} c={c} />)}
               {found.length > shown && (
                 <button type="button" onClick={() => setShown(shown + PAGE)}
                   className="min-h-tap rounded-full border-[1.5px] border-ink bg-card px-5 font-bold hover:bg-soft">

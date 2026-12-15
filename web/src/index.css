@@ -13,6 +13,7 @@
   --color-muted: #5C574D;     /* 次要文字（最淺只到這個灰） */
   --color-gray-bg: #F7F7F7;   /* 沒課的區、已結束徽章 */
   --color-warn: #D6331C;      /* 只用在警示 */
+  --color-link: #1A73E8;      /* 可以按的連結（導航）：Google 地圖藍，白底對比 4.5:1 以上 */
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --spacing-tap: 48px;        /* 可點元件的最小高度 */
 }
@@ -30,7 +31,9 @@ body { @apply bg-bg text-text font-sans leading-relaxed antialiased; }
   font-feature-settings: "liga"; -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+/* 焦點框：鍵盤 Tab 到的東西才畫。tabindex="-1" 是程式移過去的焦點（點地圖泡泡跳到那一區、打開視窗跳到課名），
+   只是讓讀屏唸出來，不畫框（不然整區外面會出現一個大黑框） */
+:focus-visible:not([tabindex="-1"]) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 /* 搜尋框：焦點框畫在外層的圓角框上（focus-within），輸入框本身不再畫一圈 */
 input[type="search"]:focus-visible { outline: none; }
 

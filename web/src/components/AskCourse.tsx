@@ -1,4 +1,5 @@
-// 課程卡片最下面的「問問這堂課」：點開 → 點常見問題或自己打字 → 根據中心臉書貼文回答。
+// 課程卡片上的「問問這堂課」：點了跳出視窗（不在卡片裡往下展開，才不會撐破卡片排版）
+// → 點常見問題或自己打字 → 根據中心臉書貼文回答。右上角大 ✕、按 Esc、點視窗外面都能關。
 // 貼文沒寫的，Gemini 會老實說「建議打電話問」，不會編答案。
 import { useEffect, useId, useRef, useState } from 'react'
 import { type Answer, askCourse, EXAMPLES } from '../lib/ask/ask'
@@ -23,7 +24,13 @@ export function AskCourse({ c }: { c: Course }) {
   const [st, setSt] = useState<State>({ kind: 'idle' })
   const talk = useRef<AbortController | null>(null)
   const id = useId()
+  const dlg = useRef<HTMLDialogElement>(null)
   useEffect(() => () => { talk.current?.abort(); window.speechSynthesis?.cancel() }, [])
+  // 用原生 <dialog> 的 showModal：會擋住後面、鎖住焦點、Esc 可關，讀屏也知道是對話框
+  useEffect(() => {
+    if (open && !dlg.current?.open) dlg.current?.showModal()
+  }, [open])
+  const close = () => { talk.current?.abort(); window.speechSynthesis?.cancel(); dlg.current?.close(); setOpen(false) }
 
   const ask = (q: string) => {
     q = q.trim()
@@ -40,25 +47,35 @@ export function AskCourse({ c }: { c: Course }) {
     void speak(s, talk.current.signal)
   }
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)}
-        className="mt-3 flex min-h-tap w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-ink bg-soft font-bold text-soft-text hover:bg-primary hover:text-text">
-        <Icon name="forum" className="text-[24px]" />問問這堂課
-      </button>
-    )
-  }
+  const trigger = (
+    // 只放圖示，收在卡片右下角（和標籤同一行）；字寫在 aria-label／title（讀屏唸、滑鼠移上去看得到）
+    <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`問問這堂課：${c.course_name ?? ''}`} title="問問這堂課"
+      className="grid size-tap shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-soft text-soft-text hover:bg-primary hover:text-text">
+      <Icon name="forum" className="text-[26px]" />
+    </button>
+  )
+  if (!open) return trigger
 
   return (
-    <section aria-label="問問這堂課" className="mt-3 rounded-2xl border-[1.5px] border-ink bg-bg p-4">
-      <div className="flex items-start justify-between gap-2">
-        <p className="font-bold">想知道這堂課的什麼？</p>
-        <button type="button" onClick={() => { talk.current?.abort(); setOpen(false) }} aria-label="收起問問這堂課"
-          className="-mt-2 -mr-2 grid size-tap shrink-0 place-items-center rounded-full hover:bg-soft">
-          <Icon name="close" className="text-[26px]" />
+    <>
+    {trigger}
+    <dialog ref={dlg} aria-labelledby={`${id}-title`} onCancel={(e) => { e.preventDefault(); close() }}
+      onClick={(e) => { if (e.target === e.currentTarget) close() }} // 點視窗外面（灰色背景）關掉
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain max-w-[520px] rounded-3xl border-[1.5px] border-ink bg-bg p-0 text-text shadow-xl backdrop:bg-ink/50">
+    <section className="px-5 pb-5">
+      {/* 標題列釘在視窗頂端：內容長、往下捲時 ✕ 還是看得到 */}
+      <div className="sticky top-0 z-10 -mx-5 flex items-start justify-between gap-3 bg-bg px-5 pt-5 pb-2">
+        <div className="min-w-0">
+          <p className="text-[18px] text-muted">問問這堂課</p>
+          {/* 打開時焦點放在課名（不放 ✕，不然一打開 ✕ 就有粗焦點框；讀屏也會先唸課名） */}
+          <h2 id={`${id}-title`} tabIndex={-1} autoFocus className="mt-0.5 text-[26px] leading-snug font-bold text-text outline-none">{c.course_name}</h2>
+        </div>
+        <button type="button" onClick={close} aria-label="關閉"
+          className="-mr-1 grid size-tap shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-card hover:bg-soft">
+          <Icon name="close" className="text-[28px]" />
         </button>
       </div>
-      <p className="mt-1 text-[18px] text-muted">會從中心的臉書貼文找答案，貼文沒寫的會老實告訴您。</p>
+      <p className="text-[18px] text-muted">會從中心的臉書貼文找答案，貼文沒寫的會老實告訴您。</p>
 
       <div aria-live="polite">
         {st.kind === 'asking' && (
@@ -91,14 +108,14 @@ export function AskCourse({ c }: { c: Course }) {
 
       {st.kind !== 'asking' && (
         <>
-          <p className="mt-4 text-muted">{st.kind === 'answered' ? '還想問什麼？點一個：' : '點一個常見問題：'}</p>
+          <p className="mt-5 font-bold">{st.kind === 'answered' ? '還想問什麼？點一個：' : '點一個常見問題：'}</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {EXAMPLES.map((q) => (
               <button key={q} type="button" onClick={() => ask(q)} className={`${btn} bg-card`}>{q}</button>
             ))}
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); ask(text) }} className="mt-3">
-            <label htmlFor={id} className="text-muted">或自己打：</label>
+          <form onSubmit={(e) => { e.preventDefault(); ask(text) }} className="mt-5">
+            <label htmlFor={id} className="font-bold">或自己打：</label>
             <div className="mt-1 flex gap-2">
               <input id={id} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="send" maxLength={100}
                 placeholder="例如：穿什麼"
@@ -110,5 +127,7 @@ export function AskCourse({ c }: { c: Course }) {
         </>
       )}
     </section>
+    </dialog>
+    </>
   )
 }
