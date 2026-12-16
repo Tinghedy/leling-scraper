@@ -30,12 +30,12 @@ export default function App() {
         <p className="px-8 text-muted" role="status">載入中…</p>
       ) : (
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home data={data} />} />
           <Route path="/topic" element={<TopicPicker data={data} />} />
           <Route path="/topic/:topic" element={<TopicResults data={data} />} />
           <Route path="/area" element={<AreaResults data={data} />} />
           <Route path="/galaxy" element={<GalaxyPage data={data} />} />
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<Home data={data} />} />
         </Routes>
       )}
       <VoiceAgent />

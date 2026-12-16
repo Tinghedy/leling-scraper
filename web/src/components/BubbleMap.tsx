@@ -1,4 +1,4 @@
-// 地圖為主（方案 A）：每一區一顆大泡泡，圈裡寫課數、下面寫「東區 4門」。課越多越紅越實，課越少越淡。
+// 地圖為主（方案 A）：每一區一顆大泡泡，圈裡寫課數、下面寫「東區 4門」。課越多顏色越深（粉彩黃→琥珀），課越少越淡。
 // 泡泡太近會疊在一起、長者點不到：畫面上靠太近的幾區先合成一顆（寫「東區等 3 區」），點了放大就分開。
 // 點單一區的泡泡 → onPick（列表捲到那一區）。已經知道你的位置：一開始就框住你和最近的幾區；不知道：框住全部。
 // 「找我附近的課」：定位（還沒定位的話）後移到你附近。
@@ -13,8 +13,8 @@ import { Icon } from './ui'
 export interface Bubble { key: string; title: string; lat: number; lng: number; count: number }
 
 const TAINAN: [number, number] = [23.1, 120.3]
-const ALPHA = [0.55, 0.7, 0.85, 1] // 1–4 級的透明度：課越多越實
-const RED = '168, 36, 27'
+// 1–4 級的底色：課越多越深（輕盈版粉彩黃→琥珀），圈裡一律墨色字，最淺的也有 12:1
+const HEAT = ['#FAF1CF', '#F6E7B0', '#EFD27A', '#E5B94A']
 // 兩顆泡泡上下距離小於這個（圈＋下面的標籤高度）、左右又會碰到標籤，就合成一顆
 const NEAR_Y = 92
 /** 標籤大概多寬（17px 粗體：中文一字約 18px、數字約 10.5px、空白 5px，左右內距 20px） */
@@ -28,7 +28,7 @@ function bubbleIcon(n: number, label: string, level: number): L.DivIcon {
   return L.divIcon({
     className: 'bubble-icon',
     html: `<div class="bubble-pin"><span class="bubble-dot" style="width:${size}px;height:${size}px;`
-      + `background:rgba(${RED},${ALPHA[level - 1]})">${n}</span><span class="bubble-label">${esc(label)}</span></div>`,
+      + `background:${HEAT[level - 1]}">${n}</span><span class="bubble-label">${esc(label)}</span></div>`,
     iconSize: [180, size + 44],
     iconAnchor: [90, size / 2],
   })
@@ -164,7 +164,7 @@ function Frame({ items, me, near: wantNear, signal, focus }: {
 }
 
 // 預設大小（配 ListSheet）：手機上高度留出下面清單露出的一截、上下框線；桌機上在右邊、捲動時釘住
-const SHEET_SIZE = 'h-[calc(100dvh-280px)] min-h-[320px] border-y-[1.5px] border-ink lg:h-[calc(100vh-7rem)] lg:rounded-2xl lg:border-[1.5px]'
+const SHEET_SIZE = 'h-[calc(100dvh-280px)] min-h-[320px] lg:h-[calc(100vh-7rem)] lg:rounded-[28px] lg:shadow-card'
 
 /** startNear：已經知道你的位置時，一開始就框住你附近（依興趣找課）；false＝先框住全部的泡泡（依地區找課：你選的區和隔壁區），
  *  按了「找我附近的課」才移到你附近。focus：框全部時優先讓這一區（你住的區）單獨一顆 */
@@ -197,8 +197,8 @@ export function BubbleMap({ items, onPick, startNear = true, focus = null, class
       </MapContainer>
       <button type="button" onClick={findNear} disabled={status === 'locating'}
         className="absolute top-3 left-1/2 z-[1000] inline-flex min-h-tap -translate-x-1/2 items-center gap-2 whitespace-nowrap
-          rounded-full border-[1.5px] border-ink bg-primary px-5 font-bold shadow-[0_3px_8px_rgba(36,34,35,0.3)]
-          hover:brightness-95 disabled:opacity-80">
+          rounded-full border border-line bg-card px-5 font-medium text-text shadow-float
+          hover:bg-hover disabled:opacity-80">
         <Icon name="near_me" className="text-[24px]" />
         {status === 'locating' ? '正在找你的位置…' : '找我附近的課'}
       </button>

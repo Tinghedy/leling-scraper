@@ -1,4 +1,4 @@
-// 用AI問：常駐按鈕 → 用說的（或打字）想找的課 → 聽懂 → 「我幫您找…，對嗎？」→ 在畫面上一步一步點給長輩看。
+// 問草頭娃娃（用AI問）：常駐按鈕（或首頁的「找不到想上的課？」） → 用說的（或打字）想找的課 → 聽懂 → 「我幫您找…，對嗎？」→ 在畫面上一步一步點給長輩看。
 // 資訊不夠時先反問（用說的就唸出來、唸完自動再聽）；隨時可以按「停」。
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -7,10 +7,12 @@ import { NotFound, runPlan, speak, Stopped } from '../lib/voice/runner'
 import { canListen, externalUrl, inLine, useListen } from '../lib/voice/speech'
 import { understand, understandAudio, type Understood } from '../lib/voice/understand'
 import { AssistiveButton } from './AssistiveButton'
+import { Mascot } from './Mascot'
+import { ASK_EVENT } from '../lib/askEvent'
 import { Icon } from './ui'
 
 const EXAMPLES = ['我住東區，禮拜三早上有什麼運動課？', '我膝蓋不好，想找不用跑跳的', '我想學手機']
-const btn = 'min-h-tap rounded-full border-[1.5px] border-ink px-5 font-bold'
+const btn = 'min-h-tap rounded-full border border-line px-5 font-bold'
 
 type Stage =
   | { kind: 'input'; prev: string; ask: string | null }
@@ -23,8 +25,8 @@ function MicButton({ listen }: { listen: ReturnType<typeof useListen> }) {
   return (
     <div className="mt-4">
       <button type="button" onClick={on ? listen.stop : () => listen.start()} aria-pressed={on}
-        className={`flex min-h-[88px] w-full items-center justify-center gap-3 rounded-3xl border-[1.5px] border-ink text-[24px] font-bold
-          ${on ? 'bg-primary' : 'bg-soft hover:bg-primary'}`}>
+        className={`flex min-h-[72px] w-full items-center justify-center gap-3 rounded-full text-[22px] font-medium
+          ${on ? 'border-2 border-ink bg-lilac text-text' : 'bg-ink text-on-ink hover:bg-ink/85'}`}>
         <Icon name="mic" className={`text-[40px] ${on ? 'animate-pulse' : ''}`} />
         {on ? '我在聽…' : '按一下，用說的'}
       </button>
@@ -111,21 +113,39 @@ function AskPanel({ onClose, onRun }: { onClose: () => void; onRun: (steps: Step
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={close}>
       <div role="dialog" aria-modal="true" aria-labelledby="ask-title" onClick={(e) => e.stopPropagation()}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-[480px] overflow-y-auto rounded-3xl border-[1.5px] border-ink bg-bg p-5 shadow-xl">
+        className="relative isolate max-h-[calc(100dvh-2rem)] w-full max-w-[480px] overflow-x-hidden overflow-y-auto rounded-[28px] bg-bg p-5 shadow-xl">
+        {/* 背後一團淡紫光（裝飾） */}
+        <div aria-hidden="true" className="pointer-events-none absolute top-16 left-1/2 -z-10 size-[260px] -translate-x-1/2 rounded-full bg-[#E4DDF7] opacity-70 blur-[60px]" />
         <div className="flex items-center justify-between">
-          <h2 id="ask-title" className="flex items-center gap-2 text-[24px] font-bold"><Icon name="forum" className="text-[30px]" />用AI問</h2>
           <button type="button" onClick={close} aria-label="關閉"
-            className="grid size-tap place-items-center rounded-full hover:bg-soft"><Icon name="close" className="text-[28px]" /></button>
+            className="grid size-tap place-items-center rounded-full border border-line bg-card shadow-card hover:bg-hover"><Icon name="close" className="text-[26px]" /></button>
+          <h2 id="ask-title" className="text-[18px] font-normal text-muted">問草頭娃娃</h2>
+          <span className="w-tap" />
+        </div>
+
+        {/* 草頭娃娃和它的對話泡泡：待命／處理中／找到了 */}
+        <div className="mt-2 flex flex-col items-center gap-3">
+          <div className="max-w-[320px] rounded-3xl bg-card px-5 py-3 text-center text-[20px] leading-normal shadow-card" aria-live="polite">
+            {stage.kind === 'input' && (stage.ask ?? <>您好，我是草頭娃娃！<br />想找什麼課，跟我說就好。</>)}
+            {stage.kind === 'thinking' && (
+              <span role="status" className="inline-flex items-center gap-2">正在聽懂您的意思
+                <span aria-hidden="true" className="inline-flex gap-1">
+                  {[0, 0.15, 0.3].map((d) => <span key={d} className="mascot-dot size-[7px] rounded-full bg-ink" style={{ animationDelay: `${d}s` }} />)}
+                </span>
+              </span>
+            )}
+            {stage.kind === 'confirm' && <>我幫您找：<b className="font-bold">{describe(stage.u.intent)}</b>，對嗎？</>}
+          </div>
+          <Mascot mood={stage.kind === 'input' ? 'idle' : stage.kind === 'thinking' ? 'think' : 'done'} size={140} />
         </div>
 
         {stage.kind === 'input' && (
           <>
-            <p className="mt-3 text-[22px] font-bold" aria-live="polite">{stage.ask ?? '您想找什麼樣的課？'}</p>
             {note && listen.state !== 'listening' && <p role="alert" className="mt-3 font-bold text-warn">{note}</p>}
             {mic ? <MicButton listen={listen} /> : inLine() && (
-              <div className="mt-4 rounded-2xl border-[1.5px] border-ink bg-soft p-4">
+              <div className="mt-4 rounded-[20px] bg-card p-4 shadow-card">
                 <p>在 LINE 裡面沒辦法用說的。用手機的瀏覽器打開，就可以直接說話。</p>
-                <a href={externalUrl()} className={`${btn} mt-3 inline-flex items-center gap-2 bg-primary no-underline`}>
+                <a href={externalUrl()} className={`${btn} mt-3 inline-flex items-center gap-2 bg-primary text-on-ink no-underline`}>
                   <Icon name="open_in_browser" className="text-[24px]" />用瀏覽器打開
                 </a>
               </div>
@@ -136,8 +156,8 @@ function AskPanel({ onClose, onRun }: { onClose: () => void; onRun: (steps: Step
                 <div className="mt-1 flex gap-2">
                   <input id="ask-text" ref={input} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="send"
                     placeholder={stage.ask ? '例如：運動' : '例如：我住東區，想找唱歌的課'}
-                    className="min-h-[60px] min-w-0 flex-1 rounded-2xl border-[1.5px] border-ink bg-card px-4 text-[20px] placeholder:text-muted" />
-                  <button type="submit" disabled={!text.trim()} className={`${btn} shrink-0 bg-primary disabled:opacity-50`}>送出</button>
+                    className="min-h-[60px] min-w-0 flex-1 rounded-2xl border border-field bg-card px-4 text-[20px] placeholder:text-muted" />
+                  <button type="submit" disabled={!text.trim()} className={`${btn} shrink-0 bg-primary text-on-ink disabled:opacity-50`}>送出</button>
                 </div>
               </form>
             )}
@@ -146,7 +166,7 @@ function AskPanel({ onClose, onRun }: { onClose: () => void; onRun: (steps: Step
                 <span className="text-muted">或點一句試試看：</span>
                 {EXAMPLES.map((ex) => (
                   <button key={ex} type="button" onClick={() => { voice.current = false; submit(ex) }}
-                    className="min-h-tap rounded-xl border-[1.5px] border-ink bg-card px-3 text-left hover:bg-soft">{ex}</button>
+                    className="min-h-[56px] w-full rounded-[20px] bg-card px-4 py-2 text-left text-[19px] shadow-card hover:bg-hover">{ex}</button>
                 ))}
               </div>
             )}
@@ -154,21 +174,18 @@ function AskPanel({ onClose, onRun }: { onClose: () => void; onRun: (steps: Step
         )}
 
         {stage.kind === 'thinking' && (
-          <p role="status" className="mt-6 mb-4 flex items-center gap-2 text-[22px]">
-            <Icon name="hourglass_top" className="text-[28px]" />正在聽懂您的意思…
-          </p>
+          <p className="mt-4 mb-2 text-center text-muted">快好了，請稍等一下</p>
         )}
 
         {stage.kind === 'confirm' && (
           <div>
-            <p className="mt-3 text-muted">您說：「{stage.text}」</p>
-            <p className="mt-2 text-[22px]">我幫您找：<b>{describe(stage.u.intent)}</b>，對嗎？</p>
+            <p className="mt-4 text-center text-muted">您說：「{stage.text}」</p>
             <div className="mt-5 flex flex-col gap-2">
-              <button type="button" autoFocus onClick={() => { talk.current.abort(); onRun(planFor(stage.u.intent)) }} className={`${btn} bg-primary`}>
+              <button type="button" autoFocus onClick={() => { talk.current.abort(); onRun(planFor(stage.u.intent)) }} className={`${btn} bg-primary text-on-ink`}>
                 對，幫我找
               </button>
               <button type="button" onClick={() => { talk.current.abort(); voice.current = false; setStage({ kind: 'input', prev: '', ask: null }) }}
-                className={`${btn} bg-card hover:bg-soft`}>
+                className={`${btn} bg-card hover:bg-hover`}>
                 不對，重講
               </button>
             </div>
@@ -187,18 +204,19 @@ function Overlay({ rect, say, n, total, error, onStop }: {
   return (
     <>
       {rect && !error && (
-        <div aria-hidden="true" className="pointer-events-none fixed z-[70] rounded-2xl border-4 border-ink
-          shadow-[0_0_0_6px_var(--color-primary)] transition-all duration-300"
-          style={{ top: rect.top - 8, left: rect.left - 8, width: rect.width + 16, height: rect.height + 16 }} />
+        // 要點的地方：墨色框＋外圈淡紫光（和草頭娃娃一樣的紫，不用黃色）；矮的（按鈕、搜尋框）用全圓角，跟著元件的形狀
+        <div aria-hidden="true" className={`pointer-events-none fixed z-[70] border-[3px] border-ink
+          shadow-[0_0_0_6px_rgba(167,146,230,0.55)] transition-all duration-300 ${rect.height <= 80 ? 'rounded-full' : 'rounded-[32px]'}`}
+          style={{ top: rect.top - 7, left: rect.left - 7, width: rect.width + 14, height: rect.height + 14 }} />
       )}
-      <div className={`fixed inset-x-3 z-[71] mx-auto max-w-[560px] rounded-3xl border-[1.5px] border-ink bg-card p-4 shadow-xl
+      <div className={`fixed inset-x-3 z-[71] mx-auto max-w-[560px] rounded-3xl bg-card p-4 shadow-xl
         ${top ? 'top-3' : 'bottom-3'}`}>
         <div className="flex items-center gap-3">
           <p role="status" aria-live="polite" className="flex-1 text-[22px] font-bold">
             {error ?? say}
             {!error && <span className="block text-[17px] font-normal text-muted">第 {n} 步，共 {total} 步</span>}
           </p>
-          <button type="button" onClick={onStop} className={`${btn} shrink-0 bg-primary`}>{error ? '知道了' : '停'}</button>
+          <button type="button" onClick={onStop} className={`${btn} shrink-0 bg-primary text-on-ink`}>{error ? '知道了' : '停'}</button>
         </div>
       </div>
     </>
@@ -227,10 +245,15 @@ export function VoiceAgent() {
     }
   }
   useEffect(() => () => ctrl.current?.abort(), [])
+  useEffect(() => {
+    const onAsk = () => setAsking(true)
+    window.addEventListener(ASK_EVENT, onAsk)
+    return () => window.removeEventListener(ASK_EVENT, onAsk)
+  }, [])
 
   return (
     <>
-      {!run && <AssistiveButton onAsk={() => setAsking(true)} />}
+      {!run && !asking && <AssistiveButton onAsk={() => setAsking(true)} />}
       {asking && <AskPanel onClose={() => setAsking(false)} onRun={start} />}
       {run && <Overlay rect={run.rect} say={run.say ?? run.steps[run.i].say} n={run.i + 1} total={run.steps.length} error={run.error} onStop={stop} />}
     </>

@@ -26,12 +26,12 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount, sh
     <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
       <div onClick={onClose} className={`absolute inset-0 bg-ink/40 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} />
       <div ref={panel} role="dialog" aria-modal="true" aria-label="篩選條件" tabIndex={-1} inert={!open}
-        className={`absolute inset-y-0 left-0 flex w-[min(360px,88vw)] flex-col border-r-[1.5px] border-ink bg-bg
+        className={`absolute inset-y-0 left-0 flex w-[min(360px,88vw)] flex-col bg-bg shadow-xl
           transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between px-5 pt-5 pb-2">
-          <h2 className="text-[26px] font-bold">篩選條件</h2>
+          <h2 className="text-[26px] font-medium">篩選條件</h2>
           <button type="button" onClick={onClose} aria-label="關閉"
-            className="grid size-tap place-items-center rounded-full hover:bg-soft"><Icon name="close" className="text-[28px]" /></button>
+            className="grid size-tap place-items-center rounded-full hover:bg-hover"><Icon name="close" className="text-[28px]" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5">
           <PillGroup label="星期">
@@ -69,14 +69,14 @@ export function FilterDrawer({ open, onClose, filters, onChange, resultCount, sh
           </label>
           {!!any && (
             <button type="button" onClick={() => onChange(NO_FILTERS)}
-              className="mt-2 inline-flex min-h-tap items-center gap-1 rounded-full px-3 underline hover:bg-soft">
+              className="mt-2 inline-flex min-h-tap items-center gap-1 rounded-full px-3 underline hover:bg-hover">
               <Icon name="close" className="text-[22px]" />清除全部條件
             </button>
           )}
         </div>
-        <div className="border-t-[1.5px] border-ink p-4">
+        <div className="border-t border-line p-4">
           <button type="button" onClick={onClose} data-agent="filter-done"
-            className="min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary text-[22px] font-bold">
+            className="min-h-tap w-full rounded-full border border-ink bg-primary text-on-ink text-[22px] font-bold">
             看結果（{resultCount} 門）
           </button>
         </div>

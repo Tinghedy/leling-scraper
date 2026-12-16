@@ -1,5 +1,5 @@
 // 依興趣找課，第二步（方案 A：地圖為主、清單收合）：
-// 地圖佔大半個畫面，每區一顆數字泡泡（課越多越紅）；清單在下面，只露出「24 門課・在 13 個區，上拉看清單」，往上滑就是清單。
+// 地圖佔大半個畫面，每區一顆數字泡泡（課越多顏色越深）；清單在下面，只露出「24 門課・在 13 個區，上拉看清單」，往上滑就是清單。
 // 清單照區分組、每區一排左右滑動的卡片；點泡泡捲到那一區。篩選在右上角。
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useLocation, useParams } from 'react-router-dom'
@@ -10,12 +10,13 @@ import { FilterDrawer } from '../components/FilterDrawer'
 import { ListSheet } from '../components/ListSheet'
 import { MyLocationBar } from '../components/MyLocation'
 import { PlaceHeader } from '../components/PlaceHeader'
-import { BackLink, FilterButton, Icon, Pill } from '../components/ui'
+import { BackLink, FilterButton, Pill } from '../components/ui'
 import { applyFilters, compareCourses, todayTpe } from '../lib/courseLogic'
 import type { AppData } from '../lib/data'
 import { groupByDistrict } from '../lib/geo'
 import { useMyLocation } from '../lib/location'
-import { TOPIC_ICONS, TOPICS, topicLabel, topicOf } from '../lib/topics'
+import { TOPICS, topicLabel, topicOf } from '../lib/topics'
+import { TopicArt } from '../components/TopicArt'
 import { useFilters } from '../lib/useFilters'
 import { usePlaceJump } from '../lib/usePlaceJump'
 
@@ -80,8 +81,9 @@ export function TopicResults({ data }: { data: AppData }) {
         <FilterButton count={count} onClick={() => setDrawer(true)} />
       </div>
 
-      <h2 className="mt-3 flex items-center gap-2 text-[26px] font-bold">
-        <Icon name={TOPIC_ICONS[topic]} className="text-[30px]" />{topicLabel(topic)}
+      <h2 className="mt-3 flex items-center gap-3 text-[28px] font-medium">
+        {/* 跟主題卡片同一套 Figma 果凍圖示，裁掉畫框留白，圖形約 48px 高 */}
+        <TopicArt topic={topic} size={96} tight className="shrink-0" />{topicLabel(topic)}
         {picked && <span className="text-[20px] font-normal text-muted">· 只看{picked}</span>}
       </h2>
 
@@ -106,16 +108,13 @@ export function TopicResults({ data }: { data: AppData }) {
           {picked && (
             <div className="px-4 lg:px-0">
               <button type="button" onClick={() => update({ district: null })}
-                className="mb-3 min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary font-bold">看全部地區</button>
+                className="mb-3 min-h-tap w-full rounded-full border border-ink bg-primary text-on-ink font-bold">看全部地區</button>
             </div>
           )}
           {SHOW_DISTRICT_MAP ? (
             <div className="px-4 lg:px-0">
               <DistrictMap map={data.map} counts={counts} picked={picked} near={has} focus={has.size ? has : null}
                 onPick={(d) => update({ district: d })} />
-              <p className="mt-2 text-[18px] text-muted">
-                淡黃＝有這個主題的課，灰色＝沒有；區名下的數字是課數。點一區只看那區的課，再點一次取消。
-              </p>
             </div>
           ) : (
             <BubbleMap items={bubbles} onPick={pickArea} />
@@ -123,29 +122,29 @@ export function TopicResults({ data }: { data: AppData }) {
         </aside>
 
         <ListSheet title={<>
-          {list.length} 門課・在 {groups.length} 個區
-          {me && list.length > 0 && <span className="text-[18px] font-normal text-muted">，近的排前面</span>}
+          <span className="mr-1 text-[30px] leading-none font-medium text-text">{list.length}</span> 門課・在 {groups.length} 個區
+          {me && list.length > 0 && <span>，近的排前面</span>}
         </>}>
           {!list.length ? (
             <p className="font-bold">這個條件下沒有課。<span className="font-normal">可以按右上角的篩選按鈕放寬一點，或換一個主題。</span></p>
           ) : (
             <>
               {groups.slice(0, shown).map((g, i) => (
-                <div key={g.key} id={areaId(g.key)} tabIndex={-1} className={`scroll-mt-20 outline-none ${i ? 'mt-8' : ''}`}>
+                <div key={g.key} id={areaId(g.key)} tabIndex={-1} className={`scroll-mt-20 outline-none ${i ? 'mt-8 border-t border-line pt-6' : ''}`}>
                   <PlaceHeader g={g} active={active === g.key} distLabel="最近一門離你" />
                   <CourseCarousel rows={g.rows} label={g.title} />
                 </div>
               ))}
               {more > 0 && (
                 <button type="button" onClick={() => setShown(shown + PAGE)}
-                  className="mt-8 min-h-tap rounded-full border-[1.5px] border-ink bg-card px-5 font-bold hover:bg-soft">
+                  className="mt-8 min-h-tap rounded-full border border-line bg-card px-5 font-bold hover:bg-hover">
                   再顯示 {Math.min(PAGE, more)} 區（還有 {more} 區）
                 </button>
               )}
             </>
           )}
           {unsureList.length > 0 && (
-            <details className="mt-4 rounded-2xl border-[1.5px] border-ink bg-card">
+            <details className="mt-4 rounded-2xl bg-card shadow-card">
               <summary className="flex min-h-tap cursor-pointer items-center px-4 font-bold">
                 另外 {unsureList.length} 門時間沒寫，請打電話確認
               </summary>

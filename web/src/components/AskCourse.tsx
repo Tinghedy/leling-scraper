@@ -13,7 +13,7 @@ type State =
   | { kind: 'answered'; q: string; a: Answer }
   | { kind: 'error'; q: string }
 
-const btn = 'min-h-tap rounded-xl border-[1.5px] border-ink px-3 text-left hover:bg-soft'
+const btn = 'min-h-tap rounded-2xl bg-card px-4 text-left shadow-card hover:bg-hover'
 
 /** 「2026-10-28」→「10月28日」 */
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`
@@ -50,7 +50,7 @@ export function AskCourse({ c }: { c: Course }) {
   const trigger = (
     // 只放圖示，收在卡片右下角（和標籤同一行）；字寫在 aria-label／title（讀屏唸、滑鼠移上去看得到）
     <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`問問這堂課：${c.course_name ?? ''}`} title="問問這堂課"
-      className="grid size-tap shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-soft text-soft-text hover:bg-primary hover:text-text">
+      className="grid size-tap shrink-0 place-items-center rounded-full border border-line bg-lilac text-text hover:brightness-95">
       <Icon name="forum" className="text-[26px]" />
     </button>
   )
@@ -61,7 +61,7 @@ export function AskCourse({ c }: { c: Course }) {
     {trigger}
     <dialog ref={dlg} aria-labelledby={`${id}-title`} onCancel={(e) => { e.preventDefault(); close() }}
       onClick={(e) => { if (e.target === e.currentTarget) close() }} // 點視窗外面（灰色背景）關掉
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain max-w-[520px] rounded-3xl border-[1.5px] border-ink bg-bg p-0 text-text shadow-xl backdrop:bg-ink/50">
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain max-w-[520px] rounded-[28px] bg-bg p-0 text-text shadow-xl backdrop:bg-ink/50">
     <section className="px-5 pb-5">
       {/* 標題列釘在視窗頂端：內容長、往下捲時 ✕ 還是看得到 */}
       <div className="sticky top-0 z-10 -mx-5 flex items-start justify-between gap-3 bg-bg px-5 pt-5 pb-2">
@@ -71,7 +71,7 @@ export function AskCourse({ c }: { c: Course }) {
           <h2 id={`${id}-title`} tabIndex={-1} autoFocus className="mt-0.5 text-[26px] leading-snug font-bold text-text outline-none">{c.course_name}</h2>
         </div>
         <button type="button" onClick={close} aria-label="關閉"
-          className="-mr-1 grid size-tap shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-card hover:bg-soft">
+          className="-mr-1 grid size-tap shrink-0 place-items-center rounded-full border border-line bg-card hover:bg-hover">
           <Icon name="close" className="text-[28px]" />
         </button>
       </div>
@@ -88,15 +88,15 @@ export function AskCourse({ c }: { c: Course }) {
           </div>
         )}
         {st.kind === 'answered' && (
-          <div className="mt-3 rounded-xl border-[1.5px] border-ink bg-card p-3">
+          <div className="mt-3 rounded-[20px] bg-card p-4 shadow-card">
             <p className="text-[18px] text-muted">您問：{st.q}</p>
             <p className="mt-1 text-[22px] leading-snug">{st.a.answer}</p>
             <div className="mt-2 flex flex-wrap gap-x-4">
-              <button type="button" onClick={() => read(st.a.answer)} className="flex min-h-tap items-center gap-1.5 rounded-lg text-muted hover:bg-soft">
+              <button type="button" onClick={() => read(st.a.answer)} className="flex min-h-tap items-center gap-1.5 rounded-lg text-muted hover:bg-hover">
                 <Icon name="volume_up" className="text-[24px]" /><span className="underline underline-offset-4">唸給我聽</span>
               </button>
               {st.a.sources.map((s) => (
-                <a key={s.url} href={s.url} target="_blank" rel="noopener" className="flex min-h-tap items-center gap-1.5 rounded-lg text-muted hover:bg-soft">
+                <a key={s.url} href={s.url} target="_blank" rel="noopener" className="flex min-h-tap items-center gap-1.5 rounded-lg text-muted hover:bg-hover">
                   <Icon name="link" className="text-[24px]" /><span className="underline underline-offset-4">看 {md(s.date)} 的貼文</span>
                   <Icon name="open_in_new" className="text-[20px]" />
                 </a>
@@ -119,9 +119,9 @@ export function AskCourse({ c }: { c: Course }) {
             <div className="mt-1 flex gap-2">
               <input id={id} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="send" maxLength={100}
                 placeholder="例如：穿什麼"
-                className="min-h-[56px] min-w-0 flex-1 rounded-xl border-[1.5px] border-ink bg-card px-3 text-[20px] placeholder:text-muted" />
+                className="min-h-[56px] min-w-0 flex-1 rounded-2xl border border-field bg-card px-4 text-[20px] placeholder:text-muted" />
               <button type="submit" disabled={!text.trim()}
-                className="min-h-tap shrink-0 rounded-xl border-[1.5px] border-ink bg-primary px-4 font-bold disabled:opacity-50">問</button>
+                className="min-h-tap shrink-0 rounded-full border border-ink bg-primary text-on-ink px-5 font-bold disabled:opacity-50">問</button>
             </div>
           </form>
         </>

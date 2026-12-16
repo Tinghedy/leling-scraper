@@ -79,7 +79,8 @@ export async function runPlan(steps: Step[], io: RunIO): Promise<void> {
     if (s.kind === 'click' || s.kind === 'type') {
       const el = await waitFor(s.target, signal)
       el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      io.onStep(i, await settled(el, signal)) // 等捲動停下來再量位置，框才會框準
+      // 等捲動停下來再量位置，框才會框準。輸入框框外層的圓角搜尋框（label），不然框會比搜尋框小一圈、對不齊
+      io.onStep(i, await settled(el.closest('label') ?? el, signal))
       await speak(s.say, signal)
       check(signal)
       if (s.kind === 'click') el.click()

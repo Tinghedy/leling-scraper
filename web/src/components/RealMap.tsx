@@ -38,7 +38,7 @@ export function RealMap({ rows, me, onPick, className = '' }: {
     // isolate + z-0：Leaflet 的圖層 z-index 到 1000，不包起來會蓋過篩選抽屜（z-50）和上方釘住的那列（z-30）
     <div className="relative z-0 isolate">
       <MapContainer center={TAINAN} zoom={10} scrollWheelZoom={false}
-        className={`h-[55vh] w-full rounded-2xl border-[1.5px] border-ink ${className}`}>
+        className={`h-[55vh] w-full rounded-2xl shadow-card ${className}`}>
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
         <FitBounds points={points} />

@@ -1,0 +1,35 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="676" height="508" viewBox="0 0 676 508" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group">
+<g id="Vector" filter="url(#filter0_f_0_20)">
+<path d="M239 374C357.741 374 454 295.65 454 199C454 102.35 357.741 24 239 24C120.259 24 24 102.35 24 199C24 295.65 120.259 374 239 374Z" fill="url(#paint0_radial_0_20)"/>
+</g>
+<g id="Vector_2" opacity="0.35" filter="url(#filter1_f_0_20)">
+<path d="M163 139C214 74 313 61 389 94" stroke-width="34" stroke-linecap="round" stroke="#FFFEFA"/>
+</g>
+<g id="Vector_3" opacity="0.13" filter="url(#filter2_f_0_20)">
+<path d="M507 484C587.081 484 652 398.934 652 294C652 189.066 587.081 104 507 104C426.919 104 362 189.066 362 294C362 398.934 426.919 484 507 484Z" fill="#E98572"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_20" x="0" y="0" width="478" height="398" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="12" result="effect1_foregroundBlur_0_20"/>
+</filter>
+<filter id="filter1_f_0_20" x="121.999" y="35.5467" width="308.005" height="144.454" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="12" result="effect1_foregroundBlur_0_20"/>
+</filter>
+<filter id="filter2_f_0_20" x="338" y="80" width="338" height="428" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="12" result="effect1_foregroundBlur_0_20"/>
+</filter>
+<radialGradient id="paint0_radial_0_20" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(239 199) scale(215 175)">
+<stop stop-color="white" stop-opacity="0.58"/>
+<stop offset="0.55" stop-color="#FFFAF6" stop-opacity="0.22"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

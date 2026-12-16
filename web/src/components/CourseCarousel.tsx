@@ -19,8 +19,8 @@ export function CourseCarousel(props: Props) {
   return <Track key={props.rows.map((c) => c.id).join()} {...props} />
 }
 
-const arrow = `inline-flex size-tap shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-card
-  hover:bg-soft disabled:opacity-30 disabled:hover:bg-card`
+const arrow = `inline-flex size-tap shrink-0 items-center justify-center rounded-full border border-line bg-card
+  hover:bg-hover disabled:opacity-30 disabled:hover:bg-card`
 
 function Track({ rows, label, bleed = true }: Props) {
   const ref = useRef<HTMLDivElement>(null)
@@ -63,7 +63,7 @@ function Track({ rows, label, bleed = true }: Props) {
       </div>
       {/* 桌機（sm 以上）：卡片排在有邊界的欄位裡，下一張會被硬切在半個字。右邊淡出，看得出「還有下一張」；到最後一張就拿掉 */}
       {cur < n - 1 && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-20 bg-linear-to-l from-bg to-transparent sm:block" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-20 bg-linear-to-l from-(--fade) to-transparent sm:block" />
       )}
       </div>
       <div className="mt-2 flex items-center justify-between gap-3">

@@ -2,18 +2,41 @@
 // 主題用樹狀圖（Treemap）顯示：面積＝目前篩選條件下看得到的課（預設不含已結束的），小方塊＝上午／下午／晚上各幾門。
 // 點方塊（或下面的主題按鈕）都是進到那個主題的課程清單。沒有課的主題不放。
 // 搜尋字放在網址 ?q=，有字就把主題卡片換成搜尋結果。
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CourseCard } from '../components/CourseCard'
 import { CourseTreemap, type TreemapGroup } from '../components/CourseTreemap'
+import { TopicArt } from '../components/TopicArt'
 import { Icon, BackLink } from '../components/ui'
 import { applyFilters, compareCourses, searchCourses, SLOTS, todayTpe } from '../lib/courseLogic'
 import type { AppData } from '../lib/data'
 import { pct } from '../lib/galaxy/treemap'
-import { TOPIC_COLORS, TOPIC_ICONS, TOPICS, topicLabel, topicOf } from '../lib/topics'
+import { TOPIC_COLORS, TOPICS, topicLabel, topicOf } from '../lib/topics'
 import { useFilters } from '../lib/useFilters'
 
 const PAGE = 20
+
+/** 果凍卡的底色：跟 Figma 圖示的主色同色系（不是樹狀圖的主題色） */
+const JELLY_TINT: Record<string, string> = {
+  數位科技: '#8FBCEB', 健康運動: '#F4A099', 藝術手作: '#F5CB6E', 音樂表演: '#F29BC2', 飲食料理: '#EE9E87',
+  語言文化: '#8EDDA6', 旅遊走讀: '#B5E37A', 心靈人際: '#BE9CEB', 生活財務: '#F2C66A', 社區志工: '#7FDCC4', 其他: '#C9C0B6',
+}
+
+/** 手機沒有 hover：卡片滑進畫面時，圖示零件動一次（同一列左到右錯開一點） */
+function playOnScroll(ul: HTMLUListElement | null) {
+  if (!ul || typeof IntersectionObserver === 'undefined' || matchMedia('(hover: hover)').matches) return
+  const io = new IntersectionObserver((entries) => {
+    let n = 0
+    for (const e of entries) {
+      if (!e.isIntersecting) continue
+      const art = e.target.querySelector<HTMLElement>('.jelly-art')
+      if (art) { art.style.setProperty('--d', `${n++ * 140}ms`); art.classList.add('is-seen') }
+      io.unobserve(e.target)
+    }
+  }, { threshold: 0.6 })
+  ul.querySelectorAll('li').forEach((li) => io.observe(li))
+  return () => io.disconnect()
+}
 
 export function TopicPicker({ data }: { data: AppData }) {
   const { filters, keep, update } = useFilters()
@@ -64,13 +87,13 @@ export function TopicPicker({ data }: { data: AppData }) {
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
       <div className="mt-2"><BackLink to="/">回首頁</BackLink></div>
-      <h2 className="mt-6 mb-4 text-center text-[26px] font-bold">你想學什麼？</h2>
+      <h2 className="mt-5 mb-4 text-[32px] leading-snug font-normal">你想學什麼？</h2>
 
       <form role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}
-        className="mx-auto mb-6 flex max-w-[720px] items-center gap-2">
-        <label className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2 rounded-full border-[1.5px] border-ink bg-card px-4
+        className="mb-6 flex max-w-[720px] items-center gap-2">
+        <label className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-full border border-field bg-card pr-2 pl-5 shadow-card
           focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
-          <Icon name="search" className="text-[28px]" />
+          <Icon name="search" className="text-[26px] text-muted" />
           <span className="sr-only">搜尋課程</span>
           <input type="search" value={q} data-agent="search" onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
             placeholder="打課名或地點，例如：手機、唱歌、東區"
@@ -79,7 +102,7 @@ export function TopicPicker({ data }: { data: AppData }) {
               [&::-webkit-search-cancel-button]:hidden" />
           {q && (
             <button type="button" onClick={() => setQ('')} aria-label="清除搜尋"
-              className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-full hover:bg-soft">
+              className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-full hover:bg-hover">
               <Icon name="close" className="text-[26px]" />
             </button>
           )}
@@ -87,7 +110,7 @@ export function TopicPicker({ data }: { data: AppData }) {
       </form>
 
       {found ? (
-        <section aria-label="搜尋結果" aria-live="polite" className="mx-auto max-w-[720px]">
+        <section aria-label="搜尋結果" aria-live="polite" className="max-w-[720px]">
           <p className="mb-3 text-[22px]">
             「{q.trim()}」找到 <b className="text-[26px]">{found.length}</b> 門課
           </p>
@@ -98,7 +121,7 @@ export function TopicPicker({ data }: { data: AppData }) {
               {found.slice(0, shown).map((c) => <CourseCard key={c.id} c={c} />)}
               {found.length > shown && (
                 <button type="button" onClick={() => setShown(shown + PAGE)}
-                  className="min-h-tap rounded-full border-[1.5px] border-ink bg-card px-5 font-bold hover:bg-soft">
+                  className="min-h-tap rounded-full border border-line bg-card px-5 font-bold hover:bg-hover">
                   再顯示 {Math.min(PAGE, found.length - shown)} 門（還有 {found.length - shown} 門）
                 </button>
               )}
@@ -106,31 +129,36 @@ export function TopicPicker({ data }: { data: AppData }) {
           )}
           {endedHits > 0 && (
             <button type="button" onClick={() => update({ ended: true })}
-              className="mt-4 inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink bg-card px-5 font-bold hover:bg-soft">
+              className="mt-4 inline-flex min-h-tap items-center gap-2 rounded-full border border-line bg-card px-5 font-bold hover:bg-hover">
               另外 {endedHits} 門已經結束，也顯示出來
             </button>
           )}
           <br />
           <button type="button" onClick={() => setQ('')}
-            className="mt-6 inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink bg-soft px-5 font-bold hover:bg-primary">
+            className="mt-6 inline-flex min-h-tap items-center gap-2 rounded-full border border-line bg-soft px-5 font-bold hover:bg-hover">
             <Icon name="apps" className="text-[24px]" />改用主題找
           </button>
         </section>
       ) : (
         <section aria-label="依主題找課">
-          <p className="mb-3 text-muted">方塊越大、課越多；裡面的小方塊是上午、下午、晚上各有幾門。點方塊就能看這個主題的課。</p>
           <CourseTreemap groups={treemapGroups}
             onSelect={(t) => { void navigate(`/topic/${encodeURIComponent(t)}${keepNoQ()}`) }} />
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="全部主題">
+          {/* 主題卡片（兩欄）：左上圖示圈（主題色淡淡一層＋色點，對得上樹狀圖的顏色）、右上大數字、下面主題名 */}
+          <h3 className="mt-7 mb-3 text-[22px] font-medium">或從主題挑</h3>
+          <ul ref={playOnScroll} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="全部主題">
             {topics.map((t) => (
-              <li key={t}>
+              <li key={t} className="flex">
+                {/* 果凍卡：整張用圖示同色系的柔霧漸層，右下角放 Figma 畫的 2.5D 果凍圖示（TopicArt），樣式在 index.css 的 .jelly-* */}
                 <Link to={`/topic/${encodeURIComponent(t)}${keepNoQ()}`}
-                  className="inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink bg-card px-4
-                    text-[18px] font-bold no-underline hover:bg-soft">
-                  <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-sm" style={{ background: TOPIC_COLORS[t] }} />
-                  <Icon name={TOPIC_ICONS[t]} className="text-[24px]" />
-                  {topicLabel(t)}
-                  <span className="font-normal text-muted">{counts[t]} 門・{pct(counts[t], total)}</span>
+                  aria-label={`${topicLabel(t)}，${counts[t]} 門，佔 ${pct(counts[t], total)}`}
+                  className="jelly-card flex min-h-[150px] w-full flex-col rounded-[28px] px-4 pt-4 pb-3.5 no-underline"
+                  style={{ '--c': JELLY_TINT[t] ?? TOPIC_COLORS[t] } as CSSProperties}>
+                  <span aria-hidden="true" className="relative z-[1] text-[21px] leading-tight font-medium">{topicLabel(t)}</span>
+                  <span aria-hidden="true" className="relative z-[1] mt-1 flex items-baseline gap-1">
+                    <span className="text-[32px] leading-none font-normal">{counts[t]}</span>
+                    <span className="text-[16px] text-muted">門</span>
+                  </span>
+                  <TopicArt topic={t} size={132} className="jelly-art" />
                 </Link>
               </li>
             ))}

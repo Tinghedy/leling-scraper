@@ -11,17 +11,16 @@ export function ListSheet({ title, children }: { title: ReactNode; children: Rea
   }
   return (
     <section ref={ref} aria-label="課程清單"
-      className="relative z-10 -mx-4 -mt-6 min-w-0 scroll-mt-[68px] rounded-t-3xl border-t-[1.5px] border-ink bg-card px-4 pt-2 pb-4
-        shadow-[0_-6px_16px_rgba(36,34,35,0.15)]
+      className="relative z-10 -mx-4 -mt-6 min-w-0 scroll-mt-[68px] rounded-t-[28px] bg-bg px-4 pt-2 pb-4
+        shadow-[0_-6px_16px_rgba(30,28,25,0.08)]
         lg:order-1 lg:mx-0 lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:shadow-none">
-      <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink/25 lg:hidden" />
-      <p className="text-[24px] font-bold">{title}</p>
+      <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink/20 lg:hidden" />
+      <p className="text-[19px] text-muted">{title}</p>
       <button type="button" onClick={open}
-        className="-ml-2 inline-flex min-h-tap items-center gap-1 rounded-full px-2 text-muted hover:bg-soft lg:hidden">
+        className="-ml-2 inline-flex min-h-tap items-center gap-1 rounded-full px-2 text-muted hover:bg-hover lg:hidden">
         上拉看清單<Icon name="keyboard_arrow_up" className="text-[26px]" />
       </button>
-      <p className="mb-4 text-[18px] text-muted">地圖上圈裡的數字＝那區有幾門課，越紅越多；點圈看那區的課。</p>
-      {children}
+      <div className="mt-4 lg:mt-6">{children}</div>
     </section>
   )
 }

@@ -2,7 +2,7 @@
 import { useMyLocation } from '../lib/location'
 import { Icon } from './ui'
 
-const btn = 'inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink px-5 font-bold'
+const btn = 'inline-flex min-h-tap items-center gap-2 rounded-full border border-line px-5 font-bold'
 
 export function MyLocationBar({ sortNear, onSortNear, minimal = false }: {
   sortNear: boolean; onSortNear: (v: boolean) => void
@@ -14,11 +14,14 @@ export function MyLocationBar({ sortNear, onSortNear, minimal = false }: {
   if (minimal) {
     if (status !== 'denied' && status !== 'error') return null
     return (
-      <p className="mt-3 font-bold text-warn" role="alert">
+      <p className="mt-3 flex items-start gap-2 rounded-[18px] bg-warn-bg px-4 py-3 text-[18px] leading-normal text-warn-text" role="alert">
+        <Icon name="info" className="mt-0.5 shrink-0 text-[24px]" />
+        <span>
         {status === 'denied'
           ? '沒有拿到你的位置，所以沒辦法算距離。請到手機的「設定」→「隱私權」→「定位服務」允許瀏覽器使用位置，'
           : '找不到你的位置，'}
-        <button type="button" onClick={locate} className="min-h-tap rounded-full px-1 underline">再試一次</button>
+        <button type="button" onClick={locate} className="min-h-tap rounded-full px-1 font-bold underline">再試一次</button>
+        </span>
       </p>
     )
   }
@@ -27,17 +30,17 @@ export function MyLocationBar({ sortNear, onSortNear, minimal = false }: {
     return (
       <div className="mt-3">
         <button type="button" onClick={locate} disabled={status === 'locating'}
-          className={`${btn} bg-card hover:bg-soft disabled:opacity-60`}>
+          className={`${btn} bg-card hover:bg-hover disabled:opacity-60`}>
           <Icon name="my_location" className="text-[24px]" />
           {status === 'locating' ? '正在找你的位置…' : '用我現在的位置，看每堂課有多遠'}
         </button>
         {status === 'denied' && (
-          <p className="mt-2 font-bold text-warn" role="alert">
+          <p className="mt-2 rounded-[18px] bg-warn-bg px-4 py-3 text-[18px] text-warn-text" role="alert">
             沒有拿到位置。請到手機的「設定」→「隱私權」→「定位服務」，允許瀏覽器使用位置，再按一次。
           </p>
         )}
         {status === 'error' && (
-          <p className="mt-2 font-bold text-warn" role="alert">找不到你的位置，請稍後再試一次。</p>
+          <p className="mt-2 rounded-[18px] bg-warn-bg px-4 py-3 text-[18px] text-warn-text" role="alert">找不到你的位置，請稍後再試一次。</p>
         )}
       </div>
     )
@@ -51,9 +54,9 @@ export function MyLocationBar({ sortNear, onSortNear, minimal = false }: {
         <input type="checkbox" checked={sortNear} onChange={(e) => onSortNear(e.target.checked)} className="size-6 accent-ink" />
         由近到遠排
       </label>
-      <button type="button" onClick={locate} className="min-h-tap rounded-full px-3 underline hover:bg-soft">重新定位</button>
+      <button type="button" onClick={locate} className="min-h-tap rounded-full px-3 underline hover:bg-hover">重新定位</button>
       <button type="button" onClick={() => { clear(); onSortNear(false) }}
-        className="min-h-tap rounded-full px-3 underline hover:bg-soft">不用位置</button>
+        className="min-h-tap rounded-full px-3 underline hover:bg-hover">不用位置</button>
     </div>
   )
 }

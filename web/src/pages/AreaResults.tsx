@@ -1,4 +1,4 @@
-// 依地區找課：先選住的區 → 地圖為主（方案 A：住的區和隔壁區各一顆數字泡泡，課越多越紅）＋下面收合的清單（照區分組、每區一排左右滑動的卡片）；
+// 依地區找課：先選住的區 → 地圖為主（方案 A：住的區和隔壁區各一顆數字泡泡，課越多顏色越深）＋下面收合的清單（照區分組、每區一排左右滑動的卡片）；
 // 篩選（含主題）在右上角。判斷都在 lib/area.ts（從 app.py 的路徑 B 翻過來）。
 import { useEffect, useMemo, useState } from 'react'
 import { type Bubble, BubbleMap } from '../components/BubbleMap'
@@ -28,7 +28,7 @@ const PLACE_PINS = false
 // 「看全台南的課」和定位那排按鈕（由近到遠排、重新定位、不用位置）先隱藏，畫面只留住的區＋地圖；
 // 隱藏時進頁面自動定位、有位置就由近到遠排。要拿回來改成 true
 const SHOW_EXTRA_CONTROLS = false
-const btn = 'inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink px-5 font-bold'
+const btn = 'inline-flex min-h-tap items-center gap-2 rounded-full border border-line px-5 font-bold'
 const areaId = (d: string) => `area-${d}`
 
 /** 第一步：選住的區。37 區按鈕；也可以先不選，直接看全台南 */
@@ -36,17 +36,16 @@ function HomePicker({ districts, onPick, onSkip }: { districts: string[]; onPick
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
       <div className="mt-2"><BackLink to="/">回首頁</BackLink></div>
-      <h2 className="mt-6 text-center text-[26px] font-bold">你住在哪一區？</h2>
-      <p className="mt-1 mb-4 text-center">選了以後，先列出你住的區和隔壁幾區的課。</p>
+      <h2 className="mt-5 mb-5 text-[32px] leading-snug font-normal">你住在哪一區？</h2>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:gap-3">
         {districts.map((d) => (
           <button key={d} type="button" onClick={() => onPick(d)} data-agent={`district-${d}`}
-            className="min-h-[56px] rounded-xl border-[1.5px] border-ink bg-card text-[22px] font-bold hover:bg-soft">
+            className="min-h-[60px] rounded-[20px] bg-card text-[22px] font-medium shadow-card hover:bg-hover">
             {d}
           </button>
         ))}
       </div>
-      <button type="button" onClick={onSkip} data-agent="district-all" className="mt-6 inline-flex min-h-tap items-center gap-1 rounded-full px-3 underline hover:bg-soft">
+      <button type="button" onClick={onSkip} data-agent="district-all" className="mt-6 inline-flex min-h-tap items-center gap-1 rounded-full px-3 underline hover:bg-hover">
         先不選，看全台南的課<Icon name="arrow_forward" className="text-[22px]" />
       </button>
     </main>
@@ -128,12 +127,12 @@ export function AreaResults({ data }: { data: AppData }) {
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         {home ? (
           <button type="button" onClick={() => update({ home: null, all: false, district: null })} aria-label={`我住在${home}，點一下可以改`}
-            className={`${btn} bg-primary hover:brightness-95`}>
+            className={`${btn} bg-primary text-on-ink hover:bg-ink/85`}>
             <Icon name="home" className="text-[24px]" />{home}
             <span className="font-normal underline">改</span>
           </button>
         ) : (
-          <button type="button" onClick={() => update({ all: false, district: null })} className={`${btn} bg-soft hover:bg-primary`}>
+          <button type="button" onClick={() => update({ all: false, district: null })} className={`${btn} bg-soft hover:bg-hover`}>
             <Icon name="home" className="text-[24px]" />選你住的區，先看離家近的課
           </button>
         )}
@@ -155,7 +154,7 @@ export function AreaResults({ data }: { data: AppData }) {
             {relax.length ? '可以試試放寬一個條件：' : '請放寬條件。'}</span></p>
           <div className="mt-3 flex flex-col items-start gap-2">
             {relax.map((o) => (
-              <button key={o.label} type="button" onClick={() => update(o.change)} className={`${btn} bg-card hover:bg-soft`}>
+              <button key={o.label} type="button" onClick={() => update(o.change)} className={`${btn} bg-card hover:bg-hover`}>
                 {o.label}有 {o.n} 門<Icon name="arrow_forward" className="text-[22px]" />
               </button>
             ))}
@@ -169,7 +168,7 @@ export function AreaResults({ data }: { data: AppData }) {
           <div className="px-4 lg:px-0">
             {picked && (
               <button type="button" onClick={() => update(home ? { district: null, all: false } : { district: null, all: true })}
-                className="mb-3 min-h-tap w-full rounded-full border-[1.5px] border-ink bg-primary px-3 font-bold">{backLabel}</button>
+                className="mb-3 min-h-tap w-full rounded-full border border-ink bg-primary text-on-ink px-3 font-bold">{backLabel}</button>
             )}
             {SHOW_DISTRICT_MAP && <div role="radiogroup" aria-label="地圖種類" className="mb-3 flex gap-2">
               <Pill role="radio" pressed={mapKind === 'district'} onClick={() => setMapKind('district')}>行政區圖</Pill>
@@ -183,16 +182,13 @@ export function AreaResults({ data }: { data: AppData }) {
             <div className="px-4 pb-8 lg:px-0">
               <DistrictMap map={data.map} counts={v.counts} picked={picked} home={home} near={v.near} focus={v.focus}
                 onPick={(d) => update({ district: d })} className="max-h-[55vh] lg:max-h-[calc(100vh-7rem)]" />
-              <p className="mt-2 text-[18px] text-muted">
-                {home && `深黃＝你住的${home}，淡黃＝相鄰的區，`}灰色＝其他區，灰字 0＝沒有符合的課；區名下的數字是符合目前所有條件的課數。點一區只看那區的課，再點一次取消。
-              </p>
             </div>
           )}
         </aside>
 
         <ListSheet title={<>
-          {v.shown.length} 門課{byGroup && groups.length > 0 && `・在 ${groups.length} ${unit}`}
-          {near && v.shown.length > 0 && <span className="text-[18px] font-normal text-muted">，近的排前面</span>}
+          <span className="mr-1 text-[30px] leading-none font-medium text-text">{v.shown.length}</span> 門課{byGroup && groups.length > 0 && `・在 ${groups.length} ${unit}`}
+          {near && v.shown.length > 0 && <span>，近的排前面</span>}
         </>}>
           {v.shown.length > 0 && (
             <>
@@ -200,14 +196,14 @@ export function AreaResults({ data }: { data: AppData }) {
                 <>
                   {groups.slice(0, budget).map((g, i) => (
                     <div key={g.key} id={PLACE_PINS ? placeId(g.key) : areaId(g.key)} tabIndex={-1}
-                      className={`scroll-mt-20 outline-none ${i ? 'mt-8' : ''}`}>
+                      className={`scroll-mt-20 outline-none ${i ? 'mt-8 border-t border-line pt-6' : ''}`}>
                       <PlaceHeader g={g} active={active === g.key} distLabel={PLACE_PINS ? '離你' : '最近一門離你'} />
                       <CourseCarousel rows={g.rows} label={g.title} />
                     </div>
                   ))}
                   {groups.length > budget && (
                     <button type="button" onClick={() => setPaging({ sig, n: budget + PAGE_GROUPS })}
-                      className={`${btn} mt-8 bg-card hover:bg-soft`}>
+                      className={`${btn} mt-8 bg-card hover:bg-hover`}>
                       再顯示 {Math.min(PAGE_GROUPS, groups.length - budget)} {unit}（還有 {groups.length - budget} {unit}）
                     </button>
                   )}
@@ -219,7 +215,7 @@ export function AreaResults({ data }: { data: AppData }) {
                 </div>
               ))}
               {left < 0 && (
-                <button type="button" onClick={() => setPaging({ sig, n: budget + PAGE })} className={`${btn} bg-card hover:bg-soft`}>
+                <button type="button" onClick={() => setPaging({ sig, n: budget + PAGE })} className={`${btn} bg-card hover:bg-hover`}>
                   再顯示 {Math.min(PAGE, -left)} 門（還有 {-left} 門）
                 </button>
               )}
@@ -227,7 +223,7 @@ export function AreaResults({ data }: { data: AppData }) {
           )}
           {/* 選了星期或時段時，沒寫星期／時間的課無法確定是否符合：另外收起來 */}
           {v.shownUnsure.length > 0 && (
-            <details className="mt-4 rounded-2xl border-[1.5px] border-ink bg-card">
+            <details className="mt-4 rounded-2xl bg-card shadow-card">
               <summary className="flex min-h-tap cursor-pointer items-center px-4 font-bold">
                 另外 {v.shownUnsure.length} 門時間沒寫，請打電話確認
               </summary>

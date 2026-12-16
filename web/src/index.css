@@ -1,21 +1,34 @@
 @import "tailwindcss";
 
-/* 色票：和 Streamlit 版（app.py 的 THEME_CSS、.streamlit/config.toml）同一份。
-   對比都過 WCAG AA；黃色底上一律用墨色字，不用白字。 */
+/* 色票（2026-12 輕盈版，參考 canvas「樂齡課程搜尋：輕盈視覺試作」）：
+   暖灰底＋白卡（淡框＋淡陰影，邊界還是看得到）＋粉彩點綴；主要按鈕、選中的標籤改成墨色底白字。
+   對比都過 WCAG AA：墨色 #1F1E1D 上白字 16:1；灰字 #5E5C58 在暖灰底上 5.9:1。 */
 @theme {
-  --color-bg: #FFFCF3;        /* 頁面背景 */
+  --color-bg: #F5F3EE;        /* 頁面背景：米色 */
   --color-card: #FFFFFF;      /* 卡片背景 */
-  --color-ink: #242223;       /* 外框、區界線 */
-  --color-primary: #E8D575;   /* 選中的標籤、主要按鈕、進行中徽章 */
-  --color-soft: #FFF4CC;      /* 有課的區、返回按鈕、即將開課徽章 */
-  --color-soft-text: #7A5C00; /* 淡黃底上的文字 */
-  --color-text: #1A1A1A;      /* 主要文字 */
-  --color-muted: #5C574D;     /* 次要文字（最淺只到這個灰） */
-  --color-gray-bg: #F7F7F7;   /* 沒課的區、已結束徽章 */
-  --color-warn: #D6331C;      /* 只用在警示 */
-  --color-link: #1A73E8;      /* 可以按的連結（導航）：Google 地圖藍，白底對比 4.5:1 以上 */
-  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --color-line: #DAD6CE;      /* 卡片、按鈕的淡框（保留邊界，不靠陰影） */
+  --color-field: #8F8B83;     /* 輸入框的框：要打字的地方框要看得出來（白底 3.4:1） */
+  --color-ink: #1F1E1D;       /* 墨色：主要按鈕、選中、焦點框 */
+  --color-on-ink: #FFFFFF;    /* 墨色底上的字 */
+  --color-primary: #1F1E1D;   /* 主要按鈕、選中的標籤（舊版是黃色，類名沿用） */
+  --color-hover: #ECEAE4;     /* 白色按鈕滑過 */
+  --color-soft: #F6E7B0;      /* 粉彩黃：有課的區、多堂標籤 */
+  --color-soft-text: #6B5300; /* 粉彩黃底上的字 */
+  --color-lilac: #E9E4F8;     /* 粉彩紫：依興趣、問問 */
+  --color-mint: #DDEFE4;      /* 粉彩綠：依地區 */
+  --color-peach: #F8E1D3;     /* 粉彩橘 */
+  --color-sky: #DCE8F5;       /* 粉彩藍 */
+  --color-text: #1F1E1D;      /* 主要文字 */
+  --color-muted: #5E5C58;     /* 次要文字（最淺只到這個灰） */
+  --color-gray-bg: #F3F2EF;   /* 沒課的區、灰色標籤 */
+  --color-warn: #C42D18;      /* 只用在警示 */
+  --color-warn-bg: #FBEFE6;   /* 提醒框的底（粉彩橘） */
+  --color-warn-text: #6A3A1E; /* 提醒框裡的字（9:1） */
+  --color-link: #1A73E8;      /* 可以按的連結（導航）：Google 地圖藍 */
+  --font-sans: "Microsoft JhengHei", "微軟正黑體", "PingFang TC", "Noto Sans TC", sans-serif;
   --spacing-tap: 48px;        /* 可點元件的最小高度 */
+  --shadow-card: 0 2px 12px rgba(30, 28, 25, 0.06);
+  --shadow-float: 0 6px 20px rgba(30, 28, 25, 0.14);
 }
 
 /* 使用者是長者：內文 20px、行高 1.6 */
@@ -47,21 +60,137 @@ input[type="search"]:focus-visible { outline: none; }
   &::-webkit-scrollbar { display: none; }
 }
 
-/* 地圖上的區泡泡（BubbleMap）：圈裡白色數字＋白邊＋陰影，下面白底區名標籤。
+/* 地圖上的區泡泡（BubbleMap）：粉彩黃到琥珀的圈＋墨色數字＋白邊＋陰影，下面白底區名標籤。
    外框不吃點擊（透明的地方不要擋到旁邊的泡泡），只有圈和標籤可以點 */
 .bubble-icon { pointer-events: none; }
 .bubble-pin { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .bubble-dot, .bubble-label { pointer-events: auto; cursor: pointer; }
 .bubble-dot {
   display: flex; align-items: center; justify-content: center; border-radius: 9999px;
-  border: 3px solid #fff; box-shadow: 0 3px 8px rgba(36, 34, 35, 0.35);
-  color: #fff; font-family: var(--font-sans); font-size: 26px; font-weight: 700; line-height: 1;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); /* 淡色的圈上白字也看得清楚 */
+  border: 3px solid #fff; box-shadow: 0 4px 14px rgba(30, 28, 25, 0.18);
+  color: var(--color-text); font-family: var(--font-sans); font-size: 26px; font-weight: 500; line-height: 1;
 }
 .bubble-label {
-  padding: 2px 10px; border-radius: 9999px; background: #fff; border: 1px solid rgba(36, 34, 35, 0.25);
-  box-shadow: 0 1px 4px rgba(36, 34, 35, 0.2);
-  font-family: var(--font-sans); font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--color-text);
+  padding: 2px 10px; border-radius: 9999px; background: #fff; border: 1px solid var(--color-line);
+  box-shadow: 0 1px 4px rgba(30, 28, 25, 0.12);
+  font-family: var(--font-sans); font-size: 17px; font-weight: 500; line-height: 1.4; color: var(--color-text);
   white-space: nowrap;
 }
 .leaflet-marker-icon.bubble-icon:focus-visible .bubble-dot { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+
+/* Leaflet 的放大縮小：白色圓鈕＋淡陰影（和頁面其他按鈕一樣） */
+.leaflet-container.leaflet-touch .leaflet-bar { border: 0; box-shadow: none; display: flex; flex-direction: column; gap: 8px; }
+.leaflet-container.leaflet-touch .leaflet-bar a {
+  width: 44px; height: 44px; line-height: 44px; font-size: 24px; border-radius: 9999px !important;
+  border: 1px solid var(--color-line); background: #fff; color: var(--color-text); box-shadow: var(--shadow-card);
+}
+.leaflet-container.leaflet-touch .leaflet-bar a:hover { background: var(--color-hover); }
+
+/* 草頭娃娃的三種狀態（canvas「草頭娃娃動畫狀態」）：動作慢、幅度小，長輩不會被嚇到。
+   開了「減少動態」：上面的 prefers-reduced-motion 規則會全部停住，只換泡泡裡的字 */
+@keyframes mascot-floaty { 0%, 100% { transform: translateY(0) rotate(-1deg) } 50% { transform: translateY(-7px) rotate(1deg) } }
+@keyframes mascot-sway { 0%, 100% { transform: rotate(-5deg) } 50% { transform: translateY(-4px) rotate(5deg) } }
+@keyframes mascot-glint { 0%, 30% { transform: translateX(-160%) rotate(20deg) } 70%, 100% { transform: translateX(260%) rotate(20deg) } }
+@keyframes mascot-ring { 0% { transform: scale(.75); opacity: .55 } 100% { transform: scale(1.3); opacity: 0 } }
+@keyframes mascot-hop { 0%, 55%, 100% { transform: translateY(0) scale(1, 1) } 8% { transform: translateY(0) scale(1.08, .9) }
+  22% { transform: translateY(-30px) scale(.95, 1.06) } 36% { transform: translateY(0) scale(1.07, .93) } 45% { transform: scale(.98, 1.02) } }
+@keyframes mascot-pop { 0%, 10% { transform: scale(0) } 22% { transform: scale(1.2) } 30%, 100% { transform: scale(1) } }
+@keyframes mascot-burst { 0%, 15% { transform: translate(0, 0) scale(.4); opacity: 0 } 20% { opacity: 1 }
+  55%, 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0 } }
+@keyframes mascot-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4 } 30% { transform: translateY(-6px); opacity: 1 } }
+/* 待命：慢慢上下飄，3.4 秒一輪、幅度 7px */
+.mascot-float { animation: mascot-floaty 3.4s ease-in-out infinite; transform-origin: 50% 80%; }
+/* 處理中：左右擺頭、放大鏡上一道光掃過、背後淡紫光圈往外擴 */
+.mascot-sway { animation: mascot-sway 1.6s ease-in-out infinite; transform-origin: 50% 85%; }
+.mascot-glint { animation: mascot-glint 1.6s ease-in-out infinite; }
+.mascot-ring { animation: mascot-ring 1.6s ease-out infinite; }
+/* 找到了：蹲一下再跳一次、勾勾跳出來、紙花噴一次（都只播一次） */
+.mascot-hop { animation: mascot-hop 2.4s ease-out 1; transform-origin: 50% 100%; }
+.mascot-pop { animation: mascot-pop 2.4s ease-out 1 both; }
+.mascot-burst { opacity: 0; animation: mascot-burst 2.4s ease-out 1 both; }
+.mascot-dot { animation: mascot-dot 1s infinite; }
+
+/* 果凍卡（主題卡）：--c＝主題色。柔霧漸層底（不畫外框線）＋同色淡陰影，右下角半透明 2.5D 圓球圖示 */
+/* 主題卡（A 版）：白底、不畫外框線、淡淡的中性陰影；顏色只留在圖示上，不加漸層、柔光、動畫 */
+.jelly-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  color: var(--color-text);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+.jelly-card:hover { background: var(--color-hover); }
+/* 輪播右邊淡出的顏色＝頁面底色 */
+:root { --fade: var(--color-bg); }
+/* Figma 的 2.5D 果凍圖示（TopicArt）：放右下角，畫框自帶留白，只稍微超出卡片邊 */
+.jelly-art { position: absolute; right: -12px; bottom: -16px; z-index: 0; transform-origin: 50% 85%; }
+/* 零件動畫：桌機滑過卡片、手機滑到時（TopicPicker 加 .is-seen，--d 是同一列的錯開）各動一次。卡片本身不動 */
+.art-glowlayer { opacity: 0; }
+@media (hover: hover) {
+  .jelly-card:hover .art-part { animation: var(--a) .95s ease-in-out var(--pd, 0ms) both; }
+}
+.jelly-art.is-seen .art-part { animation: var(--a) .95s ease-in-out calc(var(--d, 0ms) + var(--pd, 0ms)) both; }
+@media (prefers-reduced-motion: reduce) {
+  .art-part { animation: none !important; }
+}
+
+/* 帽子像麵團蓬一下；刀叉往中間輕碰（飲食料理） */
+@keyframes art-puff { 0%, 100% { transform: none; } 25% { transform: scale(1.04, .94); } 50% { transform: scale(.97, 1.07); } 72% { transform: scale(1.01, .98); } }
+@keyframes art-tap-r { 0%, 100% { transform: none; } 35% { transform: rotate(9deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(1deg); } }
+@keyframes art-tap-l { 0%, 100% { transform: none; } 35% { transform: rotate(-9deg); } 60% { transform: rotate(3deg); } 80% { transform: rotate(-1deg); } }
+/* 齒輪左右轉一下（轉不到半齒，邊放大一點，蓋住原本的位置） */
+@keyframes art-spin { 0%, 100% { transform: none; } 35% { transform: rotate(-16deg) scale(1.06); } 65% { transform: rotate(7deg) scale(1.04); } 85% { transform: rotate(-2deg); } }
+/* 心跳兩下 */
+@keyframes art-beat { 0%, 60%, 100% { transform: none; } 15% { transform: scale(1.13); } 30% { transform: scale(1.01); } 45% { transform: scale(1.09); } }
+/* 彈一下（只放大不縮小，底下挖掉的地方才不會露出來） */
+@keyframes art-pop { 0%, 100% { transform: none; } 40% { transform: scale(1.18); } 70% { transform: scale(1.03); } }
+/* 音符跟著打拍子：放大一點再歪一下 */
+@keyframes art-bob { 0%, 100% { transform: none; } 30% { transform: scale(1.12) rotate(var(--rot, 0deg)); } 60% { transform: scale(1.06) rotate(calc(var(--rot, 0deg) * -.5)); } 85% { transform: scale(1.01); } }
+/* 亮一下：疊一層亮光，平常透明 */
+@keyframes art-glow { 0%, 100% { opacity: 0; filter: none; } 45% { opacity: 1; filter: brightness(1.45) saturate(1.2); } }
+/* 定位針：從針尖往上彈 */
+@keyframes art-squash { 0%, 100% { transform: none; } 25% { transform: scale(1.06, 1.14); } 55% { transform: scale(1.02, .97); } 80% { transform: scale(1, 1.02); } }
+/* 硬幣左右晃 */
+@keyframes art-rock { 0%, 100% { transform: none; } 30% { transform: rotate(-16deg) scale(1.05); } 60% { transform: rotate(11deg) scale(1.05); } 85% { transform: rotate(-4deg); } }
+/* 手往上托：從手腕那端撐大一點 */
+@keyframes art-nudge { 0%, 100% { transform: none; } 40% { transform: scale(1.07); } 70% { transform: scale(1.02); } }
+/* 對話泡泡彈起 */
+@keyframes art-talk { 0%, 100% { transform: none; } 40% { transform: scale(1.08); } 70% { transform: scale(1.02); } }
+
+
+
+/* 樹狀圖（CourseTreemap）：半透明磨砂果凍。--h/--s/--l＝主題色相／彩度／三階明度。
+   中間飽和、邊緣偏亮，像光從裡面透出來（次表面散射＋內發光）；同色系漸層，不畫硬邊 */
+.tm-group {
+  box-shadow: 0 6px 18px -6px rgba(31,42,68,.10);
+  backdrop-filter: blur(8px);
+}
+.tm-cell {
+  color: #1F2A44; cursor: pointer; isolation: isolate;
+  background:
+    /* 中心：彩度最高、稍深，像光在果凍裡聚起來 */
+    radial-gradient(ellipse 70% 65% at 50% 58%,
+      hsl(var(--h) calc(var(--s) + 12%) calc(var(--l) - 4%)) 0%,
+      hsl(var(--h) var(--s) var(--l)) 55%,
+      /* 邊緣：同色系往亮處退，散開 */
+      hsl(var(--h) calc(var(--s) - 8%) calc(var(--l) + 7%)) 100%);
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--h) var(--s) 97% / .55),   /* 柔亮的邊，不是硬線 */
+    inset 0 0 14px 2px hsl(var(--h) var(--s) 98% / .55), /* 內發光：邊緣往內透 */
+    inset 0 -10px 22px -8px hsl(var(--h) calc(var(--s) + 10%) calc(var(--l) - 10%) / .35); /* 底部光散得深一點 */
+  transition: transform 150ms ease, opacity 200ms, filter 150ms;
+}
+/* 磨砂：極淡的顆粒，蓋在色上、在字下面 */
+.tm-cell::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  opacity: .07; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.tm-cell:hover, .tm-cell:focus-visible { transform: translateY(-2px); filter: brightness(1.03) saturate(1.05); }
+.tm-pop {
+  color: #1F2A44; border-radius: 16px; background: var(--color-card);
+  box-shadow: var(--shadow-float);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-cell { transition: opacity 200ms; }
+  .tm-cell:hover, .tm-cell:focus-visible { transform: none; }
+}

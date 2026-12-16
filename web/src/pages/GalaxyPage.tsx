@@ -37,10 +37,7 @@ export function GalaxyPage({ data }: { data: AppData }) {
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
       <BackLink to="/">回首頁</BackLink>
-      <h2 className="mt-3 text-[26px] font-bold">有哪些課可以上？</h2>
-      <p className="mt-1 mb-4 text-muted">
-        每個大方塊是一個主題，方塊越大、課越多；裡面的小方塊是上午、下午、晚上各有幾門。點方塊就能看這個主題的課。共 {courses.length} 門課。
-      </p>
+      <h2 className="mt-4 mb-4 text-[32px] leading-snug font-normal">有哪些課可以上？</h2>
 
       <CourseTreemap groups={treemapGroups} onSelect={(id, p) => { select(Number(id), p) }}
         selectedId={topic === null ? null : String(topic)} selectedPart={part} />
@@ -49,7 +46,7 @@ export function GalaxyPage({ data }: { data: AppData }) {
         {groups.map((g) => (
           <li key={g.topic}>
             <button type="button" aria-pressed={topic === g.topic} onClick={() => { select(g.topic, null) }}
-              className={`inline-flex min-h-tap items-center gap-2 rounded-full border-[1.5px] border-ink px-3 ${topic === g.topic ? 'bg-primary font-bold' : 'bg-card'}`}>
+              className={`inline-flex min-h-tap items-center gap-2 rounded-full border border-line px-3 ${topic === g.topic ? 'bg-primary text-on-ink font-bold' : 'bg-card'}`}>
               <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-sm" style={{ background: topicColor(g.topic) }} />
               {GALAXY_TOPICS[g.topic]}
               <span className="text-muted">{g.courses.length} 門・{pct(g.courses.length, courses.length)}</span>
@@ -74,7 +71,7 @@ export function GalaxyPage({ data }: { data: AppData }) {
             )}
             <button type="button" className="min-h-tap font-bold text-link underline" onClick={clear}>收起清單</button>
           </div>
-          <ul className="mt-3 divide-y divide-ink/20 rounded-2xl border-[1.5px] border-ink bg-card">
+          <ul className="mt-3 divide-y divide-ink/20 rounded-2xl bg-card shadow-card">
             {list.map((c) => (
               <li key={c.name} className="px-4 py-3">
                 <p className="text-[18px] font-bold">{c.name}</p>

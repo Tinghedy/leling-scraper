@@ -197,7 +197,7 @@ function GalaxyTooltip({ tip, width }: { tip: Tip; width: number }) {
   const above = tip.top > 180
   const left = Math.min(Math.max(tip.x - boxW / 2, 4), Math.max(width - boxW - 4, 4))
   return (
-    <div role="tooltip" className="pointer-events-none absolute z-10 rounded-2xl border-[1.5px] border-ink bg-card px-3 py-2 shadow-lg"
+    <div role="tooltip" className="pointer-events-none absolute z-10 rounded-2xl bg-card px-3 py-2 shadow-lg"
       style={{ left, top: above ? tip.top : tip.bottom, width: boxW, fontSize: 16, lineHeight: 1.5,
         transform: above ? 'translateY(calc(-100% - 8px))' : 'translateY(8px)' }}>
       <p className="font-bold">{course.name}</p>
