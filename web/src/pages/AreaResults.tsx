@@ -197,7 +197,7 @@ export function AreaResults({ data }: { data: AppData }) {
                   {groups.slice(0, budget).map((g, i) => (
                     <div key={g.key} id={PLACE_PINS ? placeId(g.key) : areaId(g.key)} tabIndex={-1}
                       className={`scroll-mt-20 outline-none ${i ? 'mt-8 border-t border-line pt-6' : ''}`}>
-                      <PlaceHeader g={g} active={active === g.key} distLabel={PLACE_PINS ? '離你' : '最近一門離你'} />
+                      <PlaceHeader g={g} active={active === g.key} distLabel={PLACE_PINS ? '離你' : null} />
                       <CourseCarousel rows={g.rows} label={g.title} />
                     </div>
                   ))}

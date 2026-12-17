@@ -131,7 +131,7 @@ export function TopicResults({ data }: { data: AppData }) {
             <>
               {groups.slice(0, shown).map((g, i) => (
                 <div key={g.key} id={areaId(g.key)} tabIndex={-1} className={`scroll-mt-20 outline-none ${i ? 'mt-8 border-t border-line pt-6' : ''}`}>
-                  <PlaceHeader g={g} active={active === g.key} distLabel="最近一門離你" />
+                  <PlaceHeader g={g} active={active === g.key} distLabel={null} />
                   <CourseCarousel rows={g.rows} label={g.title} />
                 </div>
               ))}

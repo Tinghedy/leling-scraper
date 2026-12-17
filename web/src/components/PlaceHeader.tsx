@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { distanceText, type PlaceGroup } from '../lib/geo'
 
 /** 地點名稱，同一列右邊「X樂齡中心 · 離你約 2.1 公里 · 2 門課」；從地圖跳過來時亮一下。
- *  distLabel：距離前面寫什麼（一組是一整區、裡面有很多地點時寫「最近一門離你」） */
-export const PlaceHeader = ({ g, active, distLabel = '離你' }: { g: PlaceGroup; active: boolean; distLabel?: string }) => {
+ *  distLabel：距離前面寫什麼；null＝不顯示距離（一組是一整區時） */
+export const PlaceHeader = ({ g, active, distLabel = '離你' }: { g: PlaceGroup; active: boolean; distLabel?: string | null }) => {
   const sub = [g.title.startsWith(g.center) || g.key === 'none' ? '' : g.center,
-    g.dist !== null ? `${distLabel}${distanceText(g.dist)}` : ''].filter(Boolean)
+    g.dist !== null && distLabel ? `${distLabel}${distanceText(g.dist)}` : ''].filter(Boolean)
   return (
     // 分組標題：區名（大、粗）＋幾門（同一行、灰）；中心、距離放下一行小字
     <div className={`-mx-2 mb-3 rounded-xl px-2 py-1 transition-colors duration-500 ${active ? 'bg-soft' : ''}`}>
