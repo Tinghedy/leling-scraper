@@ -1,6 +1,7 @@
 // 語音找課第三步：執行器。照計畫在真的畫面上操作：找到按鈕 → 捲過去 → 框起來 → 唸出要做什麼 → 點下去。
 // 不直接改網址跳到結果，因為要讓長輩看到「是怎麼點到這裡的」，之後的「做給我看」「教我自己點」模式也靠這個。
 import type { Step } from './plan'
+import { speakTaigi } from './taigi'
 
 export interface RunIO {
   navigate: (to: string) => void
@@ -18,8 +19,15 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
 })
 const check = (signal: AbortSignal) => { if (signal.aborted) throw new Stopped() }
 
-/** 用中文唸出來；唸完才往下。沒有語音功能的瀏覽器就照字數等一下 */
-export function speak(text: string, signal: AbortSignal): Promise<void> {
+/** 唸出來；唸完才往下。有開台語（VITE_TAIGI_TTS）先用台語，失敗就用瀏覽器的國語 */
+export async function speak(text: string, signal: AbortSignal): Promise<void> {
+  if (await speakTaigi(text, signal)) return
+  return speakMandarin(text, signal)
+}
+
+/** 用瀏覽器內建的國語唸；沒有語音功能的瀏覽器就照字數等一下 */
+function speakMandarin(text: string, signal: AbortSignal): Promise<void> {
+  if (signal.aborted) return Promise.resolve()
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
   if (!synth) return sleep(Math.max(900, text.length * 200), signal)
   return new Promise((resolve) => {
@@ -83,7 +91,8 @@ export async function runPlan(steps: Step[], io: RunIO): Promise<void> {
       io.onStep(i, await settled(el.closest('label') ?? el, signal))
       await speak(s.say, signal)
       check(signal)
-      if (s.kind === 'click') el.click()
+      // 地圖上的區是 SVG（沒有 .click()），改發點擊事件
+      if (s.kind === 'click') { if (el instanceof HTMLElement) el.click(); else (el as Element).dispatchEvent(new MouseEvent('click', { bubbles: true })) }
       else await typeInto(el as HTMLInputElement, s.text, signal)
       await sleep(450, signal) // 讓長輩看到點下去的結果（換頁、抽屜滑出來）
     } else if (s.kind === 'done') {

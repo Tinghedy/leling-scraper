@@ -2,12 +2,11 @@ import { memo } from 'react'
 import { type Course, missingText, placeLabel, short } from '../lib/courseLogic'
 import { hasCoords, isRough } from '../lib/geo'
 import { Link, useLocation } from 'react-router-dom'
-import { AskCourse } from './AskCourse'
 import { Icon } from './ui'
 
 /** 來源是哪裡：教育部樂齡學習網的公告，或中心的 Facebook 貼文 */
 const sourceName = (u: string) => (/facebook\.com/.test(u) ? '中心臉書貼文' : '教育部樂齡網公告')
-const linkRow = 'flex min-h-tap items-center gap-1 rounded-lg text-[17px] text-muted hover:bg-hover'
+const linkRow = 'flex min-h-9 items-center whitespace-nowrap sm:min-h-tap gap-1 rounded-lg text-[17px] text-muted hover:bg-hover'
 
 /** 課程來源收成一行（來源很少人看，三顆「看原文」按鈕太佔位置）：
  *  一筆＝「查看課程來源」直接開；多筆＝「查看課程來源（3）」點了才展開，每筆寫是哪裡的公告 */
@@ -60,7 +59,7 @@ function whenParts(c: Course): { when: string | null; span: string | null } {
  *  1 主標：課名（24 粗 深黑）
  *  2 關鍵：上課時間「週一 14:00–15:30」（20 半粗 深黑）
  *  3 一般：區＋路名（手機：20 粗 藍＝可以按，點了導航；桌機：20 一般 深黑＋藍色「導航」）
- *  4 補充：上課期間＋多堂（18 灰）；底列主題、課程來源（17 小字）＋右邊問問這堂課。
+ *  4 補充：上課期間＋多堂（18 灰）；底列課程來源（17 小字）＋右邊主題標籤（可以按）。
  *  「進行中・下一堂」不放卡片（資訊太多；已結束的課預設就不顯示）
  *  堂數、上課地點名稱、離你多遠都不放卡片（老師說資訊太多）：地點用「導航」直接開地圖 */
 /** className：預設卡片下方留間距（直排）；放進左右滑動的那排時改成 w-full */
@@ -71,8 +70,9 @@ export const CourseCard = memo(function CourseCard({ c, className = 'mb-4' }: {
   const miss = missingText(c)
   const { when, span } = whenParts(c)
   const spot = placeLabel(c)
+  // 只寫地點（列表已經照區分組、標題就是區名），區名寫在前面太長、手機會斷成兩行；沒有地點名稱才寫區
   const area = c.geo === 'online' ? '線上課' : c.geo === 'trip' ? '校外教學（外縣市）'
-    : spot ? `${c.district}・${spot}` : c.district
+    : spot ?? c.district
   // 點「導航」直接開 Google 地圖（起點不填＝用手機現在的位置；有裝 App 會開 App）。目的地：
   // 有門牌的地址 → 地址（Google 對台灣門牌最準）；沒門牌但座標準 → 座標（不會被 Google 配到別的地方）；
   // 都沒有 → 「臺南市X區＋地點名稱」
@@ -84,10 +84,12 @@ export const CourseCard = memo(function CourseCard({ c, className = 'mb-4' }: {
   const multi = c.dates.length > 1
   const loc = useLocation()
   const topicPath = c.domain ? `/topic/${encodeURIComponent(c.domain)}` : ''
+  // 主題頁裡（/topic/…）整頁都是同一個主題，不放主題標籤
+  const badge = !!c.domain && !loc.pathname.startsWith('/topic/')
   return (
-    <article className={`${className} rounded-[24px] bg-card px-5 pt-5 pb-3 shadow-card`}>
-      {/* 第 1 層：課名。只排一行，太長用「…」，卡片才會一樣高；完整課名放 title */}
-      <h3 title={c.course_name ?? undefined} className="truncate text-[24px] leading-snug font-bold text-text">{c.course_name}</h3>
+    <article className={`${className} flex flex-col rounded-[24px] bg-card px-5 pt-5 pb-3 shadow-card`}>
+      {/* 第 1 層：課名。最多兩行，再長用「…」；完整課名放 title。輪播裡卡片一樣高靠底列 mt-auto，不靠課名行數 */}
+      <h3 title={c.course_name ?? undefined} className="line-clamp-2 text-[24px] leading-snug font-bold text-text">{c.course_name}</h3>
       {/* 第 2 層：什麼時候、在哪裡（這兩行是長輩最要看的） */}
       <div className="mt-2 flex flex-col gap-1">
         {(when || span) && (
@@ -107,8 +109,8 @@ export const CourseCard = memo(function CourseCard({ c, className = 'mb-4' }: {
         )}
         {/* 地點：區＋路名，點了開 Google 地圖導航。手機整行藍色連結；桌機地點深色、後面接藍色「導航」 */}
         {mapUrl ? (
-          <a href={mapUrl} target="_blank" rel="noopener" aria-label={`${area}，用 Google 地圖導航`}
-            className="-mx-1 flex min-h-tap w-fit max-w-full flex-wrap items-center gap-x-3 rounded-lg px-1 hover:bg-hover">
+          <a href={mapUrl} target="_blank" rel="noopener" aria-label={`${spot ? `${c.district}${spot}` : area}，用 Google 地圖導航`}
+            className="-mx-1 flex min-h-11 w-fit max-w-full flex-wrap sm:min-h-tap items-center gap-x-3 rounded-lg px-1 hover:bg-hover">
             <span className="flex items-center gap-2 font-bold text-link underline underline-offset-4 sm:font-normal sm:text-text sm:no-underline">
               <Icon name="location_on" className="shrink-0 text-[24px] sm:text-muted" />{area}
             </span>
@@ -121,26 +123,29 @@ export const CourseCard = memo(function CourseCard({ c, className = 'mb-4' }: {
             <Icon name="location_on" className="shrink-0 text-[24px] text-muted" />{area}
           </div>
         )}
+        {miss && (
+          // 只是提醒、不能按：不用撐到按鈕高度（手機上卡片窄，放在底列會換行、拉出一大段空白）
+          // 字縮短成一句；缺了什麼（日期／時間）放 title，滑鼠移上去或讀屏還聽得到
+          <p title={`${miss}，建議打電話向中心確認`} className="flex items-center gap-1 text-[17px] leading-normal text-warn">
+            <Icon name="info" className="shrink-0 text-[20px]" />資訊建議向中心確認
+          </p>
+        )}
       </div>
-      {/* 第 3 層（底列，小字）：左邊主題、課程來源、缺資料提醒；右邊「問問這堂課」 */}
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4">
-          {/* 主題可以按（藍字）：切到那個主題的找課頁；已經在那個主題頁就不放 */}
-          {c.domain && loc.pathname !== topicPath && (
+      {/* 第 3 層（底列，小字）：左邊課程來源；右邊主題標籤（可以按：切到那個主題的找課頁）。
+          輪播裡卡片一樣高：底列用 mt-auto 貼在卡片底部，字少的卡片空白落在中間，每張的主題標籤都在同一個位置；
+          上面一條淡線，看起來是卡片的頁腳 */}
+      <div className="mt-auto pt-3">
+        <div className="flex min-h-tap items-center justify-between gap-2 border-t border-line pt-2">
+          <Sources urls={c.source_urls} />
+          {badge && (
+            // 看起來是小標籤，可以按的範圍往上下撐開（py），手指好點
             <Link to={topicPath} state={{ from: loc.pathname + loc.search }} aria-label={`看更多「${c.domain}」的課`}
-              className="-mx-1 inline-flex min-h-tap items-center rounded-lg px-1 text-[17px] font-bold text-link no-underline hover:bg-hover">
-              {c.domain}<Icon name="chevron_right" className="text-[20px]" />
+              className="group shrink-0 py-1.5 no-underline">
+              <span className="inline-flex rounded-full bg-tab px-3 py-0.5 text-[15px] leading-6 font-bold whitespace-nowrap text-link
+                group-hover:brightness-95">{c.domain}</span>
             </Link>
           )}
-          <Sources urls={c.source_urls} />
-          {miss && (
-            // 字縮短成一句；缺了什麼（日期／時間）放 title，滑鼠移上去或讀屏還聽得到
-            <p title={`${miss}，建議打電話向中心確認`} className="flex min-h-tap items-center gap-1 text-[17px] leading-normal text-warn">
-              <Icon name="info" className="shrink-0 text-[20px]" />資訊建議向中心確認
-            </p>
-          )}
         </div>
-        <AskCourse c={c} />
       </div>
     </article>
   )

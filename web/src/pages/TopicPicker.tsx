@@ -8,10 +8,10 @@ import { CourseCard } from '../components/CourseCard'
 import { CourseTreemap, type TreemapGroup } from '../components/CourseTreemap'
 import { TopicArt } from '../components/TopicArt'
 import { Icon, BackLink } from '../components/ui'
-import { applyFilters, compareCourses, searchCourses, SLOTS, todayTpe } from '../lib/courseLogic'
+import { applyFilters, compareCourses, searchCourses, todayTpe } from '../lib/courseLogic'
 import type { AppData } from '../lib/data'
 import { pct } from '../lib/galaxy/treemap'
-import { TOPIC_COLORS, TOPICS, topicLabel, topicOf } from '../lib/topics'
+import { subtopicParts, TOPIC_COLORS, TOPICS, topicLabel, topicOf } from '../lib/topics'
 import { useFilters } from '../lib/useFilters'
 
 const PAGE = 20
@@ -51,19 +51,11 @@ export function TopicPicker({ data }: { data: AppData }) {
   for (const c of visible) counts[topicOf(c)] = (counts[topicOf(c)] ?? 0) + 1
   const topics = TOPICS.filter((t) => counts[t])
   const total = visible.length
-  const slotOrder = [SLOTS.morning, SLOTS.afternoon, SLOTS.evening, '時段未標示']
-  const treemapGroups: TreemapGroup[] = topics.map((t) => {
-    const parts = new Map<string, number>()
-    for (const c of visible) {
-      if (topicOf(c) !== t) continue
-      const slot = c.time_slot ? SLOTS[c.time_slot] : '時段未標示'
-      parts.set(slot, (parts.get(slot) ?? 0) + 1)
-    }
-    return {
-      id: t, label: topicLabel(t), color: TOPIC_COLORS[t], count: counts[t],
-      parts: slotOrder.filter((s) => parts.has(s)).map((s) => [s, parts.get(s)!]),
-    }
-  })
+  // 樹狀圖：一個主題一個群組，裡面的小方塊是子議題（舞蹈律動、健腦防失智…），面積＝門數
+  const treemapGroups: TreemapGroup[] = topics.map((t) => ({
+    id: t, label: topicLabel(t), color: TOPIC_COLORS[t], count: counts[t],
+    parts: subtopicParts(visible.filter((c) => topicOf(c) === t)),
+  }))
   const navigate = useNavigate()
   const found = q.trim() ? searchCourses(visible, q).sort((a, b) => compareCourses(a, b, today)) : null
   // 預設不看已結束的課；搜得到但已結束的另外提示
@@ -87,10 +79,11 @@ export function TopicPicker({ data }: { data: AppData }) {
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
       <div className="mt-2"><BackLink to="/">回首頁</BackLink></div>
-      <h2 className="mt-5 mb-4 text-[32px] leading-snug font-normal">你想學什麼？</h2>
+      {/* 標題「你想學什麼？」拿掉（首頁已經問過）；留給讀屏的人知道這頁在做什麼 */}
+      <h2 className="sr-only">你想學什麼？</h2>
 
       <form role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}
-        className="mb-6 flex max-w-[720px] items-center gap-2">
+        className="mt-5 mb-6 flex max-w-[720px] items-center gap-2">
         <label className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-full border border-field bg-card pr-2 pl-5 shadow-card
           focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
           <Icon name="search" className="text-[26px] text-muted" />
@@ -115,7 +108,11 @@ export function TopicPicker({ data }: { data: AppData }) {
             「{q.trim()}」找到 <b className="text-[26px]">{found.length}</b> 門課
           </p>
           {!found.length ? (
-            <p className="font-bold" data-agent="no-results">沒有找到。<span className="font-normal">換個說法試試，或清除搜尋，從下面的主題找。</span></p>
+            // 有找到、只是都結束了：要講清楚，不然長輩以為打錯字、搜尋壞了
+            endedHits > 0
+              ? <p className="font-bold" data-agent="no-results">有找到 {endedHits} 門，但都已經結束了。<span className="font-normal">
+                  可以看看已經結束的課（下一期可能還會開），或換個說法試試。</span></p>
+              : <p className="font-bold" data-agent="no-results">沒有找到。<span className="font-normal">換個說法試試，或清除搜尋，從下面的主題找。</span></p>
           ) : (
             <div>
               {found.slice(0, shown).map((c) => <CourseCard key={c.id} c={c} />)}
@@ -142,13 +139,19 @@ export function TopicPicker({ data }: { data: AppData }) {
       ) : (
         <section aria-label="依主題找課">
           <CourseTreemap groups={treemapGroups}
-            onSelect={(t) => { void navigate(`/topic/${encodeURIComponent(t)}${keepNoQ()}`) }} />
+            onSelect={(t, part) => {
+              // 點子議題：主題頁直接只看那個子議題（?sub=）
+              const s = new URLSearchParams(keepNoQ().slice(1))
+              if (part) s.set('sub', part)
+              const str = s.toString()
+              void navigate(`/topic/${encodeURIComponent(t)}${str ? `?${str}` : ''}`)
+            }} />
           {/* 主題卡片（兩欄）：左上圖示圈（主題色淡淡一層＋色點，對得上樹狀圖的顏色）、右上大數字、下面主題名 */}
           <h3 className="mt-7 mb-3 text-[22px] font-medium">或從主題挑</h3>
           <ul ref={playOnScroll} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="全部主題">
             {topics.map((t) => (
               <li key={t} className="flex">
-                {/* 果凍卡：整張用圖示同色系的柔霧漸層，右下角放 Figma 畫的 2.5D 果凍圖示（TopicArt），樣式在 index.css 的 .jelly-* */}
+                {/* 果凍卡：整張用圖示同色系的柔霧漸層，右下角放 3D 黏土圖示（TopicArt），樣式在 index.css 的 .jelly-* */}
                 <Link to={`/topic/${encodeURIComponent(t)}${keepNoQ()}`}
                   aria-label={`${topicLabel(t)}，${counts[t]} 門，佔 ${pct(counts[t], total)}`}
                   className="jelly-card flex min-h-[150px] w-full flex-col rounded-[28px] px-4 pt-4 pb-3.5 no-underline"

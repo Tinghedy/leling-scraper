@@ -21,4 +21,13 @@ export const TOPIC_COLORS: Record<string, string> = {
 }
 
 export const topicOf = (c: Course): string => c.domain ?? OTHER
+/** 子議題；沒分到的算「其他」 */
+export const subtopicOf = (c: { subtopic?: string | null }): string => c.subtopic ?? OTHER
+
+/** 樹狀圖的小方塊：一個主題裡各子議題幾門，多的在前、「其他」放最後 */
+export function subtopicParts<T extends { subtopic?: string | null }>(courses: T[]): [string, number][] {
+  const n = new Map<string, number>()
+  for (const c of courses) n.set(subtopicOf(c), (n.get(subtopicOf(c)) ?? 0) + 1)
+  return [...n].sort((a, b) => Number(a[0] === OTHER) - Number(b[0] === OTHER) || b[1] - a[1])
+}
 export const topicLabel = (t: string): string => (t === OTHER ? '其他課程' : t)

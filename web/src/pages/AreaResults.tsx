@@ -8,6 +8,7 @@ import { DistrictMap } from '../components/DistrictMap'
 import { FilterDrawer } from '../components/FilterDrawer'
 import { ListSheet } from '../components/ListSheet'
 import { MyLocationBar } from '../components/MyLocation'
+import { PickDistrictMap } from '../components/PickDistrictMap'
 import { PlaceHeader } from '../components/PlaceHeader'
 import { RealMap } from '../components/RealMap'
 import { BackLink, FilterButton, Icon, Pill } from '../components/ui'
@@ -31,16 +32,24 @@ const SHOW_EXTRA_CONTROLS = false
 const btn = 'inline-flex min-h-tap items-center gap-2 rounded-full border border-line px-5 font-bold'
 const areaId = (d: string) => `area-${d}`
 
-/** 第一步：選住的區。37 區按鈕；也可以先不選，直接看全台南 */
-function HomePicker({ districts, onPick, onSkip }: { districts: string[]; onPick: (d: string) => void; onSkip: () => void }) {
+/** 第一步：選住的區。點地圖上的區（可以放大）；下面 37 區的小按鈕輔助（地圖上太小點不到時用）；也可以先不選，直接看全台南 */
+function HomePicker({ map, districts, onPick, onSkip }: {
+  map: AppData['map']; districts: string[]; onPick: (d: string) => void; onSkip: () => void
+}) {
   return (
-    <main className="mx-auto max-w-[1180px] px-4 pb-12 sm:px-8">
+    <main className="mx-auto max-w-[760px] px-4 pb-12 sm:px-8">
       <div className="mt-2"><BackLink to="/">回首頁</BackLink></div>
-      <h2 className="mt-5 mb-5 text-[32px] leading-snug font-normal">你住在哪一區？</h2>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:gap-3">
+      <h2 className="mt-5 text-[32px] leading-snug font-normal">你住在哪一區？</h2>
+      <p className="mb-4 text-[18px] text-muted">在地圖上點你住的區，可以放大</p>
+      <div className="-mx-2 rounded-[24px] bg-soft/40 p-1 sm:mx-0 sm:p-5">
+        <PickDistrictMap map={map} onPick={onPick} />
+      </div>
+      <h3 className="mt-6 mb-3 text-[20px] font-bold">或從這裡選</h3>
+      {/* 輔助用：小一點的膠囊、排緊一點，不搶地圖的位置 */}
+      <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
         {districts.map((d) => (
-          <button key={d} type="button" onClick={() => onPick(d)} data-agent={`district-${d}`}
-            className="min-h-[60px] rounded-[20px] bg-card text-[22px] font-medium shadow-card hover:bg-hover">
+          <button key={d} type="button" onClick={() => onPick(d)}
+            className="min-h-11 rounded-full border border-line bg-card px-1 text-[17px] whitespace-nowrap sm:px-3 hover:bg-hover">
             {d}
           </button>
         ))}
@@ -69,7 +78,7 @@ export function AreaResults({ data }: { data: AppData }) {
   }, [me, status, locate])
   const today = todayTpe()
   const neighbors = data.meta.neighbors
-  const districts = useMemo(() => Object.keys(neighbors).sort(), [neighbors])
+  const districts = useMemo(() => Object.keys(neighbors).sort((a, b) => a.localeCompare(b, 'zh-Hant-TW-u-co-stroke')), [neighbors]) // 照筆畫排，長輩查字典的習慣
   const home = homeParam && homeParam in neighbors ? homeParam : null
   const picked = district && district in neighbors ? district : null
   const place = { home, all, picked }
@@ -88,6 +97,10 @@ export function AreaResults({ data }: { data: AppData }) {
     const g = groupByDistrict(listed, data.meta.anchors, near)
     return near ? g : [...g.filter((x) => x.key === home), ...g.filter((x) => x.key !== home)]
   })()
+  // 時間沒寫的課：真實地圖也照區名分組（和上面的清單一樣），不用舊行政區圖的「住的區／鄰近區」
+  const unsureSections = byGroup
+    ? groupByDistrict(v.shownUnsure, data.meta.anchors, near).map((g) => ({ title: g.title, rows: g.rows }))
+    : v.unsureSections
   const bubbles: Bubble[] = groups.filter((g) => g.lat !== null && g.lng !== null)
     .map((g) => ({ key: g.key, title: g.title, lat: g.lat!, lng: g.lng!, count: g.rows.length }))
   // 條件一變就回到第一頁（真實地圖：前 10 區；分段列表：前 20 門）
@@ -105,7 +118,7 @@ export function AreaResults({ data }: { data: AppData }) {
   useEffect(() => { window.scrollTo(0, 0) }, [stage])
 
   if (!home && !all && !picked) {
-    return <HomePicker districts={districts} onPick={(d) => update({ home: d })} onSkip={() => update({ all: true })} />
+    return <HomePicker map={data.map} districts={districts} onPick={(d) => update({ home: d })} onSkip={() => update({ all: true })} />
   }
 
   const relax = v.shown.length ? [] : relaxOptions(data.courses, filters, place, neighbors, today)
@@ -120,30 +133,25 @@ export function AreaResults({ data }: { data: AppData }) {
       {/* 手機上這列釘在上方，篩選隨時按得到 */}
       <div className="sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 bg-bg px-4 py-2
         shadow-[0_6px_8px_-6px_rgba(36,34,35,0.25)] sm:static sm:mx-0 sm:px-0 sm:shadow-none">
-        <BackLink to="/">回首頁</BackLink>
+        {/* 左上：回到選區那一步（不放「回首頁」；住的區在下面每一區的標題看得到） */}
+        <button type="button" onClick={() => update({ home: null, all: false, district: null })} data-agent="change-home"
+          className="group inline-flex min-h-tap shrink-0 items-center gap-3 rounded-full pr-3 text-[18px] text-muted">
+          <span className="inline-flex size-tap items-center justify-center rounded-full border border-line bg-card text-text shadow-card
+            group-hover:bg-hover">
+            <Icon name="arrow_back" className="text-[24px]" />
+          </span>
+          找其他區
+        </button>
         <FilterButton count={count} onClick={() => setDrawer(true)} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-        {home ? (
-          <button type="button" onClick={() => update({ home: null, all: false, district: null })} aria-label={`我住在${home}，點一下可以改`}
-            className={`${btn} bg-primary text-on-ink hover:bg-ink/85`}>
-            <Icon name="home" className="text-[24px]" />{home}
-            <span className="font-normal underline">改</span>
-          </button>
-        ) : (
-          <button type="button" onClick={() => update({ all: false, district: null })} className={`${btn} bg-soft hover:bg-hover`}>
-            <Icon name="home" className="text-[24px]" />選你住的區，先看離家近的課
-          </button>
-        )}
-        {home && SHOW_EXTRA_CONTROLS && (
-          <label className="flex min-h-tap cursor-pointer items-center gap-3">
-            <input type="checkbox" checked={all} onChange={(e) => update({ all: e.target.checked, district: null })}
-              className="size-6 accent-ink" />
-            看全台南的課
-          </label>
-        )}
-      </div>
+      {home && SHOW_EXTRA_CONTROLS && (
+        <label className="mt-3 flex min-h-tap cursor-pointer items-center gap-3">
+          <input type="checkbox" checked={all} onChange={(e) => update({ all: e.target.checked, district: null })}
+            className="size-6 accent-ink" />
+          看全台南的課
+        </label>
+      )}
 
       <MyLocationBar sortNear={sortNear} onSortNear={setSortNear} minimal={!SHOW_EXTRA_CONTROLS} />
 
@@ -228,7 +236,7 @@ export function AreaResults({ data }: { data: AppData }) {
                 另外 {v.shownUnsure.length} 門時間沒寫，請打電話確認
               </summary>
               <div className="px-3 pt-3 pb-3">
-                {v.unsureSections.filter((s) => s.rows.length).map((s, i) => (
+                {unsureSections.filter((s) => s.rows.length).map((s, i) => (
                   <div key={s.title}>
                     <SectionTitle s={s} first={i === 0} />
                     <CourseCarousel rows={s.rows} label={s.title} bleed={false} />

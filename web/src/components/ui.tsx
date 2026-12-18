@@ -1,4 +1,4 @@
-// 共用的小元件：圖示、膠囊標籤、返回按鈕、頁首
+// 共用的小元件：圖示、膠囊標籤、返回按鈕（頁首「台南樂齡課程搜尋」拿掉了，和頁面標題、返回鍵層級混在一起）
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -55,10 +55,4 @@ export const FilterButton = ({ count, onClick }: { count: number; onClick: () =>
         px-1 text-center text-[15px] leading-5 font-bold text-on-ink">{count}</span>
     )}
   </button>
-)
-
-export const Header = () => (
-  <header className="mx-auto max-w-[1180px] px-4 pt-4 pb-2 sm:px-8 sm:pt-6">
-    <Link to="/" className="text-[18px] font-medium text-muted no-underline sm:text-[22px]">台南樂齡課程搜尋</Link>
-  </header>
 )

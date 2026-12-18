@@ -15,6 +15,8 @@ export interface Course {
   end_time: string | null
   time_slot: Slot | null
   domain: string | null
+  /** 主題底下的子議題（data/subtopic_semantic.json，例如「舞蹈律動」）；沒有是 null */
+  subtopic?: string | null
   dates: string[]          // YYYY-MM-DD，已排序
   source_type: SourceType
   source_urls: string[]

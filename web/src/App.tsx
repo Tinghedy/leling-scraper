@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { Header } from './components/ui'
 import { VoiceAgent } from './components/VoiceAgent'
 import { useAppData } from './lib/data'
 import { LocationProvider } from './lib/location'
 import { AreaResults } from './pages/AreaResults'
+import { CoursePage } from './pages/CoursePage'
 import { GalaxyPage } from './pages/GalaxyPage'
 import { Home } from './pages/Home'
 import { TopicPicker } from './pages/TopicPicker'
@@ -23,7 +23,8 @@ export default function App() {
     <LocationProvider>
     <BrowserRouter>
       <ScrollTop />
-      <Header />
+      {/* 原本頁首「台南樂齡課程搜尋」佔的上方空間，留成留白 */}
+      <div className="pt-4 sm:pt-8">
       {error ? (
         <p className="px-8 text-warn">資料載入失敗（{error}），請重新整理。</p>
       ) : !data ? (
@@ -35,9 +36,11 @@ export default function App() {
           <Route path="/topic/:topic" element={<TopicResults data={data} />} />
           <Route path="/area" element={<AreaResults data={data} />} />
           <Route path="/galaxy" element={<GalaxyPage data={data} />} />
+          <Route path="/course/:name" element={<CoursePage data={data} />} />
           <Route path="*" element={<Home data={data} />} />
         </Routes>
       )}
+      </div>
       <VoiceAgent />
     </BrowserRouter>
     </LocationProvider>

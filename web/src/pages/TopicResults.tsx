@@ -1,8 +1,8 @@
 // 依興趣找課，第二步（方案 A：地圖為主、清單收合）：
-// 地圖佔大半個畫面，每區一顆數字泡泡（課越多顏色越深）；清單在下面，只露出「24 門課・在 13 個區，上拉看清單」，往上滑就是清單。
+// 地圖佔大半個畫面，每區一顆數字泡泡（課越多顏色越深）；清單在下面，只露出「24 門課・在 13 個區」，往上滑就是清單。
 // 清單照區分組、每區一排左右滑動的卡片；點泡泡捲到那一區。篩選在右上角。
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useLocation, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { type Bubble, BubbleMap } from '../components/BubbleMap'
 import { CourseCarousel } from '../components/CourseCarousel'
 import { DistrictMap } from '../components/DistrictMap'
@@ -15,7 +15,7 @@ import { applyFilters, compareCourses, todayTpe } from '../lib/courseLogic'
 import type { AppData } from '../lib/data'
 import { groupByDistrict } from '../lib/geo'
 import { useMyLocation } from '../lib/location'
-import { TOPICS, topicLabel, topicOf } from '../lib/topics'
+import { subtopicOf, subtopicParts, TOPICS, topicLabel, topicOf } from '../lib/topics'
 import { TopicArt } from '../components/TopicArt'
 import { useFilters } from '../lib/useFilters'
 import { usePlaceJump } from '../lib/usePlaceJump'
@@ -38,13 +38,27 @@ export function TopicResults({ data }: { data: AppData }) {
   // 從卡片的主題標籤點進來的（例如在地區搜尋點「健康運動」）：左上角改成回原本那頁
   const from = (useLocation().state as { from?: string } | null)?.from
 
-  const { hits, unsure, counts } = useMemo(() => {
+  // 子議題（?sub=舞蹈律動）：從樹狀圖點小方塊進來，或在上面的按鈕切換
+  const [params, setParams] = useSearchParams()
+  const subParam = params.get('sub')
+  const setSub = (s: string | null) => {
+    const next = new URLSearchParams(params)
+    if (s) next.set('sub', s)
+    else next.delete('sub')
+    setParams(next, { replace: true })
+  }
+
+  const { hits, unsure, counts, subs, sub } = useMemo(() => {
     const inTopic = data.courses.filter((c) => topicOf(c) === topic)
-    const hits = applyFilters(inTopic, filters, today)
+    const all = applyFilters(inTopic, filters, today)
+    const subs = subtopicParts(all)
+    const sub = subParam && subs.some(([p]) => p === subParam) ? subParam : null // 條件改了、這個子議題沒課了：當作沒選
+    const bySub = <T extends { subtopic?: string | null }>(rows: T[]) => (sub ? rows.filter((c) => subtopicOf(c) === sub) : rows)
+    const hits = bySub(all)
     const counts: Record<string, number> = {}
     for (const c of hits) counts[c.district] = (counts[c.district] ?? 0) + 1
-    return { hits, unsure: applyFilters(inTopic, filters, today, 'maybe'), counts }
-  }, [data.courses, topic, filters, today])
+    return { hits, unsure: bySub(applyFilters(inTopic, filters, today, 'maybe')), counts, subs, sub }
+  }, [data.courses, topic, filters, today, subParam])
 
   const picked = district && counts[district] ? district : null // 條件改了、那區沒課了：當作沒選
   const inArea = (rows: typeof hits) =>
@@ -57,7 +71,7 @@ export function TopicResults({ data }: { data: AppData }) {
   const groups = groupByDistrict(list, data.meta.anchors, me)
   const bubbles: Bubble[] = groups.filter((g) => g.lat !== null && g.lng !== null)
     .map((g) => ({ key: g.key, title: g.title, lat: g.lat!, lng: g.lng!, count: g.rows.length }))
-  const sig = JSON.stringify([topic, picked, filters, !!me])
+  const sig = JSON.stringify([topic, sub, picked, filters, !!me])
   useEffect(() => { setShown(PAGE) }, [sig]) // 條件一變就回到前 10 區
 
   // 點地圖上的泡泡：要顯示到那一區（還沒顯示就多顯示幾區），再捲過去
@@ -82,10 +96,23 @@ export function TopicResults({ data }: { data: AppData }) {
       </div>
 
       <h2 className="mt-3 flex items-center gap-3 text-[28px] font-medium">
-        {/* 跟主題卡片同一套 Figma 果凍圖示，裁掉畫框留白，圖形約 48px 高 */}
+        {/* 跟主題卡片同一套 3D 圖示，裁掉畫框留白 */}
         <TopicArt topic={topic} size={96} tight className="shrink-0" />{topicLabel(topic)}
         {picked && <span className="text-[20px] font-normal text-muted">· 只看{picked}</span>}
       </h2>
+
+      {subs.length > 1 && (
+        // 只排一行、左右滑（不換行，手機上才不會疊成好幾排把地圖擠下去）；不寫門數，字少一點。右邊淡出，看得出還有
+        <div role="radiogroup" aria-label="想學什麼"
+          className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,#000_85%,transparent)]
+            sm:mx-0 sm:px-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+          <Pill role="radio" pressed={sub === null} onClick={() => setSub(null)}>全部</Pill>
+          {subs.map(([p]) => (
+            <Pill key={p} role="radio" pressed={p === sub} onClick={() => setSub(p === sub ? null : p)}>{p}</Pill>
+          ))}
+          <span aria-hidden="true" className="w-6 shrink-0" />
+        </div>
+      )}
 
       {SHOW_DISTRICT_PILLS && byCount.length > 0 && (
         <div role="radiogroup" aria-label="在哪裡上課" className="mt-2">

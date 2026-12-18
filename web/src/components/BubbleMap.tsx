@@ -202,6 +202,15 @@ export function BubbleMap({ items, onPick, startNear = true, focus = null, class
         <Icon name="near_me" className="text-[24px]" />
         {status === 'locating' ? '正在找你的位置…' : '找我附近的課'}
       </button>
+      {/* 自己按了「找我附近的課」卻拿不到位置，才在按鈕下面說一聲；頁面自動定位失敗不吵（照住的區排就好） */}
+      {signal > 0 && (status === 'denied' || status === 'error') && (
+        <p role="alert" className="absolute top-[72px] right-3 left-3 z-[1000] mx-auto max-w-[420px] rounded-[18px] bg-warn-bg px-4 py-3
+          text-[18px] leading-normal text-warn-text shadow-float">
+          {status === 'denied'
+            ? '沒有拿到你的位置。請到手機的「設定」→「隱私權」→「定位服務」允許瀏覽器使用位置，再按一次。'
+            : '找不到你的位置，請稍後再按一次。'}
+        </p>
+      )}
     </div>
   )
 }

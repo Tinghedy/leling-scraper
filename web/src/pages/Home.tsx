@@ -16,7 +16,7 @@ function greeting(): string {
 }
 
 const CHOICES = [
-  { to: '/topic', agent: 'home-topic', icon: 'interests', title: '依興趣找', desc: '運動、手作、唱歌', bg: 'bg-lilac' },
+  { to: '/topic', agent: 'home-topic', icon: 'interests', title: '依興趣找', desc: '找感興趣的課', bg: 'bg-lilac' },
   { to: '/area', agent: 'home-area', icon: 'location_on', title: '依地區找', desc: '看家附近的課', bg: 'bg-mint' },
 ]
 

@@ -11,8 +11,12 @@ export const OTHER_TOPIC = GALAXY_TOPICS.length - 1
 /** 星系裡的一門課（同課名合併後的一筆） */
 export interface GalaxyCourse {
   name: string
-  /** 主題索引 0–12，對應 GALAXY_TOPICS */
+  /** 主題索引 0–12，對應 GALAXY_TOPICS（星系圖用的關鍵字分法） */
   topic: number
+  /** 網站的 10 類主題（courses.json 的 domain，沒分到是「其他」）：/galaxy 的樹狀圖用這個，跟「依興趣找課」一致 */
+  domain: string
+  /** 子議題（舞蹈律動…），沒分到是「其他」 */
+  subtopic: string
   /** 堂數 */
   sessions: number
   districts: string[]

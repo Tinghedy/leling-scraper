@@ -1,6 +1,7 @@
 // 從 courses.json（export_web_data.py 產生）彙整成星系要的資料：同課名合併成一筆。
 // 之後如果有現成的 galaxyData.json，星系直接吃那份，這支就用不到。
 import { SLOTS, WEEKDAYS, type Course } from '../courseLogic'
+import { subtopicOf, topicOf } from '../topics'
 import { classifyTopic } from './classify'
 import type { GalaxyCourse } from './topics'
 
@@ -43,6 +44,8 @@ export function buildGalaxyData(courses: Course[], classify: (name: string) => n
     out.push({
       name,
       topic: classify(name),
+      domain: topicOf(group[0]),
+      subtopic: subtopicOf(group[0]),
       // 沒寫日期的課至少算 1 堂，星系上才看得到
       sessions: Math.max(1, dates.size),
       districts,

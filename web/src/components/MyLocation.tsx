@@ -6,25 +6,14 @@ const btn = 'inline-flex min-h-tap items-center gap-2 rounded-full border border
 
 export function MyLocationBar({ sortNear, onSortNear, minimal = false }: {
   sortNear: boolean; onSortNear: (v: boolean) => void
-  /** 精簡：不放任何按鈕，只在拿不到位置時提示（定位由頁面自動做） */
+  /** 精簡：什麼都不顯示（定位由頁面自動做，失敗提示在地圖的「找我附近的課」） */
   minimal?: boolean
 }) {
   const { me, status, locate, clear } = useMyLocation()
 
-  if (minimal) {
-    if (status !== 'denied' && status !== 'error') return null
-    return (
-      <p className="mt-3 flex items-start gap-2 rounded-[18px] bg-warn-bg px-4 py-3 text-[18px] leading-normal text-warn-text" role="alert">
-        <Icon name="info" className="mt-0.5 shrink-0 text-[24px]" />
-        <span>
-        {status === 'denied'
-          ? '沒有拿到你的位置，所以沒辦法算距離。請到手機的「設定」→「隱私權」→「定位服務」允許瀏覽器使用位置，'
-          : '找不到你的位置，'}
-        <button type="button" onClick={locate} className="min-h-tap rounded-full px-1 font-bold underline">再試一次</button>
-        </span>
-      </p>
-    )
-  }
+  // 精簡模式：頁面自動定位，失敗也不顯示（已經選了住的區，照住的區排就好）；
+  // 要定位時按地圖上的「找我附近的課」，失敗的提示在那裡
+  if (minimal) return null
 
   if (!me) {
     return (

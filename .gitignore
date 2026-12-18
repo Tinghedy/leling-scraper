@@ -24,3 +24,5 @@ data/*
 !data/courses.json
 # 例外：依課名語意判讀的主題對照表（只有課名和主題，export_web_data.py 用）
 !data/topic_semantic.json
+# 例外：主題底下的子議題對照表（只有課名和子議題）
+!data/subtopic_semantic.json

@@ -44,6 +44,7 @@ export function useFilters() {
   const keep = () => {
     const next = new URLSearchParams(params)
     next.delete('district')
+    next.delete('sub') // 子議題只屬於那個主題，換頁不帶
     const s = next.toString()
     return s ? `?${s}` : ''
   }

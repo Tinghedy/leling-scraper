@@ -27,6 +27,7 @@
   --color-link: #1A73E8;      /* 可以按的連結（導航）：Google 地圖藍 */
   --font-sans: "Microsoft JhengHei", "微軟正黑體", "PingFang TC", "Noto Sans TC", sans-serif;
   --spacing-tap: 48px;        /* 可點元件的最小高度 */
+  --color-tab: #E1EFFF;        /* 課程卡片的主題標籤的底（淡藍，配 link 藍字） */
   --shadow-card: 0 2px 12px rgba(30, 28, 25, 0.06);
   --shadow-float: 0 6px 20px rgba(30, 28, 25, 0.14);
 }
@@ -121,40 +122,51 @@ input[type="search"]:focus-visible { outline: none; }
 .jelly-card:hover { background: var(--color-hover); }
 /* 輪播右邊淡出的顏色＝頁面底色 */
 :root { --fade: var(--color-bg); }
-/* Figma 的 2.5D 果凍圖示（TopicArt）：放右下角，畫框自帶留白，只稍微超出卡片邊 */
-.jelly-art { position: absolute; right: -12px; bottom: -16px; z-index: 0; transform-origin: 50% 85%; }
-/* 零件動畫：桌機滑過卡片、手機滑到時（TopicPicker 加 .is-seen，--d 是同一列的錯開）各動一次。卡片本身不動 */
-.art-glowlayer { opacity: 0; }
+/* 3D 黏土圖示（TopicArt）：放右下角，畫框自帶留白，只稍微超出卡片邊 */
+.jelly-art { position: absolute; right: -12px; bottom: -8px; z-index: 0; transform-origin: 50% 85%; }
+/* 圖示動畫（TopicArt）：桌機滑過卡片、手機滑到時（TopicPicker 加 .is-seen，--d 是同一列的錯開）各播一次。
+   每層自己帶 --a 動畫名、--dur 長度、--pd 延遲；位移是畫框 px（1254 畫框，跟著圖示一起縮） */
 @media (hover: hover) {
-  .jelly-card:hover .art-part { animation: var(--a) .95s ease-in-out var(--pd, 0ms) both; }
+  .jelly-card:hover .art-part { animation: var(--a) var(--dur, .8s) ease-in-out var(--pd, 0ms) both; }
 }
-.jelly-art.is-seen .art-part { animation: var(--a) .95s ease-in-out calc(var(--d, 0ms) + var(--pd, 0ms)) both; }
+.jelly-art.is-seen .art-part { animation: var(--a) var(--dur, .8s) ease-in-out calc(var(--d, 0ms) + var(--pd, 0ms)) both; }
 @media (prefers-reduced-motion: reduce) {
   .art-part { animation: none !important; }
 }
-
-/* 帽子像麵團蓬一下；刀叉往中間輕碰（飲食料理） */
-@keyframes art-puff { 0%, 100% { transform: none; } 25% { transform: scale(1.04, .94); } 50% { transform: scale(.97, 1.07); } 72% { transform: scale(1.01, .98); } }
-@keyframes art-tap-r { 0%, 100% { transform: none; } 35% { transform: rotate(9deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(1deg); } }
-@keyframes art-tap-l { 0%, 100% { transform: none; } 35% { transform: rotate(-9deg); } 60% { transform: rotate(3deg); } 80% { transform: rotate(-1deg); } }
-/* 齒輪左右轉一下（轉不到半齒，邊放大一點，蓋住原本的位置） */
-@keyframes art-spin { 0%, 100% { transform: none; } 35% { transform: rotate(-16deg) scale(1.06); } 65% { transform: rotate(7deg) scale(1.04); } 85% { transform: rotate(-2deg); } }
-/* 心跳兩下 */
-@keyframes art-beat { 0%, 60%, 100% { transform: none; } 15% { transform: scale(1.13); } 30% { transform: scale(1.01); } 45% { transform: scale(1.09); } }
-/* 彈一下（只放大不縮小，底下挖掉的地方才不會露出來） */
-@keyframes art-pop { 0%, 100% { transform: none; } 40% { transform: scale(1.18); } 70% { transform: scale(1.03); } }
-/* 音符跟著打拍子：放大一點再歪一下 */
-@keyframes art-bob { 0%, 100% { transform: none; } 30% { transform: scale(1.12) rotate(var(--rot, 0deg)); } 60% { transform: scale(1.06) rotate(calc(var(--rot, 0deg) * -.5)); } 85% { transform: scale(1.01); } }
-/* 亮一下：疊一層亮光，平常透明 */
-@keyframes art-glow { 0%, 100% { opacity: 0; filter: none; } 45% { opacity: 1; filter: brightness(1.45) saturate(1.2); } }
-/* 定位針：從針尖往上彈 */
-@keyframes art-squash { 0%, 100% { transform: none; } 25% { transform: scale(1.06, 1.14); } 55% { transform: scale(1.02, .97); } 80% { transform: scale(1, 1.02); } }
-/* 硬幣左右晃 */
-@keyframes art-rock { 0%, 100% { transform: none; } 30% { transform: rotate(-16deg) scale(1.05); } 60% { transform: rotate(11deg) scale(1.05); } 85% { transform: rotate(-4deg); } }
-/* 手往上托：從手腕那端撐大一點 */
-@keyframes art-nudge { 0%, 100% { transform: none; } 40% { transform: scale(1.07); } 70% { transform: scale(1.02); } }
-/* 對話泡泡彈起 */
-@keyframes art-talk { 0%, 100% { transform: none; } 40% { transform: scale(1.08); } 70% { transform: scale(1.02); } }
+/* 整個往上抬一下再落回（筆電、雙手） */
+@keyframes ic-lift { 0%, 100% { transform: none; } 40% { transform: translateY(var(--ty)); } 70% { transform: translateY(calc(var(--ty) * -.15)); } }
+/* 螢幕放大，程式符號閃三下 */
+@keyframes ic-screen { 0%, 100% { transform: none; opacity: 1; } 25% { transform: scale(1.06); } 50% { transform: scale(.99); } 62%, 70%, 78%, 86% { transform: none; opacity: 1; } 66%, 74%, 82% { opacity: .35; } }
+/* 啞鈴舉起來歪一點 */
+@keyframes ic-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-79px) rotate(-1.5deg); } 60% { transform: translateY(6px) rotate(.3deg); } 80% { transform: translateY(-2px); } }
+/* 愛心跳兩下 */
+@keyframes ic-beat { 0%, 47%, 100% { transform: none; } 19% { transform: scale(1.14); } 34% { transform: scale(.98); } 64% { transform: scale(1.12); } 82% { transform: scale(.99); } }
+/* 調色盤輕輕撐高 */
+@keyframes ic-stretch { 0%, 100% { transform: none; } 40% { transform: scaleY(1.015); } }
+/* 畫筆刷一下 */
+@keyframes ic-paint { 0%, 100% { transform: none; } 29% { transform: rotate(-9deg) scaleY(.92); } 59% { transform: rotate(3deg) scaleY(1.04); } 80% { transform: rotate(-1deg); } }
+/* 左右晃（--r＝角度） */
+@keyframes ic-sway { 0%, 100% { transform: none; } 29% { transform: rotate(calc(var(--r) * -1)); } 59% { transform: rotate(calc(var(--r) * .75)); } 80% { transform: rotate(calc(var(--r) * -.25)); } }
+/* 音符往上飄、變淡，再落回 */
+@keyframes ic-float { 0%, 100% { transform: none; opacity: 1; } 43% { transform: translateY(var(--ty)); opacity: .35; } 75% { transform: translateY(4px); opacity: 1; } }
+/* 帽子像麵團蓬一下 */
+@keyframes ic-puff { 0%, 100% { transform: none; } 27% { transform: scale(1.045, .94); } 62% { transform: scale(.98, 1.06); } 82% { transform: scale(1.01, .99); } }
+/* 泡泡縮一下再彈出來（幅度比設計稿小，底圖挖掉的地方才不會露出殘影） */
+@keyframes ic-rise { 0%, 100% { transform: none; opacity: 1; } 12% { transform: translateY(30px) scale(.94); opacity: .85; } 55% { transform: translateY(-6px) scale(1.03); opacity: 1; } 78% { transform: scale(.99); } }
+/* 地圖攤開 */
+@keyframes ic-widen { 0%, 100% { transform: none; } 12% { transform: scaleX(.9); } 55% { transform: scaleX(1.02); } }
+/* 定位點掉下來彈兩下 */
+@keyframes ic-drop { 0%, 45%, 75%, 100% { transform: none; } 8% { transform: translateY(-145px) scale(.92); } 60% { transform: translateY(-30px); } 87% { transform: translateY(-8px); } }
+/* 兩人往外靠（--tx 位移、--r 角度） */
+@keyframes ic-lean { 0%, 100% { transform: none; } 42% { transform: translateX(var(--tx)) rotate(var(--r)); } 70% { transform: translateX(calc(var(--tx) * -.15)); } }
+/* 鼓起來（--s 放大倍數） */
+@keyframes ic-swell { 0%, 100% { transform: none; } 38% { transform: scale(var(--s, 1.1)); } 70% { transform: scale(.98); } }
+/* 硬幣翻一圈、往上跳，落地壓扁一下 */
+@keyframes ic-flip { 0% { transform: none; } 65% { transform: translateY(-53px) rotateY(360deg); } 80% { transform: rotateY(360deg) scaleY(.94); } 100% { transform: rotateY(360deg); } }
+/* 愛心往上跳、再放大一點 */
+@keyframes ic-heart-up { 0%, 100% { transform: none; } 38% { transform: translateY(-106px) scale(1.08); } 62% { transform: translateY(-33px) scale(1.15); } }
+/* 方塊縮一下再彈 */
+@keyframes ic-pop { 0%, 100% { transform: none; opacity: 1; } 10% { transform: scale(.88); opacity: .8; } 70% { transform: scale(1.04); opacity: 1; } }
 
 
 
