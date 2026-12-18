@@ -15,6 +15,8 @@ export interface Course {
   end_time: string | null
   time_slot: Slot | null
   domain: string | null
+  /** 主題底下的子議題（data/subtopic_semantic.json，例如「舞蹈律動」）；沒有是 null */
+  subtopic?: string | null
   dates: string[]          // YYYY-MM-DD，已排序
   source_type: SourceType
   source_urls: string[]
@@ -176,6 +178,33 @@ export function searchCourses(rows: Course[], q: string): Course[] {
   if (!words.length) return []
   return rows.filter((c) => {
     const hay = norm([c.course_name, c.center, c.venue, c.district].filter(Boolean).join(' '))
-    return words.every((w) => hay.includes(w))
+    // 空白分開＝都要有；一個詞裡用「或」連起來＝有任一個就算（「東區 太極或瑜」＝東區的太極課或瑜珈課）
+    return words.every((w) => {
+      const alts = w.split('或').filter(Boolean)
+      return !alts.length || alts.some((a) => hay.includes(a))
+    })
   })
+}
+
+/** 卡片上地點那行「區」後面的小地名，讓長輩知道大概在哪：
+ *  1. 地址或地點裡有路名 → 路名（中山路二段）
+ *  2. 沒有路名（台南鄉下很多只寫「○○里○號」）→ 地點名稱，去掉括號、地址、市區前綴（竹港社區活動中心）
+ *  3. 地點太空泛（活動中心、中心本部）或沒寫 → 里名（環湖里）
+ *  都沒有＝null，只寫區 */
+export function placeLabel(c: Pick<Course, 'address' | 'venue' | 'district'>): string | null {
+  const road = (s: string | null | undefined) =>
+    s?.match(/([^市區鄉鎮里村縣\d\s（(]{1,6}?(?:大道|路|街)(?:[一二三四五六七八九十]段)?)/)?.[1] ?? null
+  const r = road(c.address) ?? road(c.venue)
+  if (r) return r
+  let v = (c.venue ?? '')
+    .replace(/[（(].*?[)）]/g, '')          // 括號裡多半是地址
+    .split(/\s+/)[0]                         // 空白後面多半是地址或教室（六甲國中 視聽教室）
+    .replace(/^(臺南市|台南市)/, '')
+    .replace(new RegExp(`^${c.district}(?!民)`), '') // 「將軍區民老人文康活動中心」的「區民」是名稱的一部分，不切
+    .trim()
+  const cut = v.indexOf(c.district, 1)     // 後面黏著地址（紫竹據點龍崎區龍船里5鄰11號）就切掉
+  if (cut > 0) v = v.slice(0, cut)
+  const generic = /^(活動中心|本中心|中心|中心本部|本部.*|.{0,1})$/
+  if (v && !generic.test(v)) return v.length > 12 ? v.slice(0, 12) + '…' : v
+  return c.address?.match(/區(.{1,3}里)/)?.[1] ?? null
 }

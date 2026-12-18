@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  placeLabel,
   applyFilters, badge, compareCourses, type Course, matches, NO_FILTERS, searchCourses, sessionsText, status, statusOk,
   todayTpe, weekEnd, whenText,
 } from './courseLogic'
@@ -87,5 +88,30 @@ describe('searchCourses', () => {
     expect(searchCourses(rows, '台南 手機').map((c) => c.id)).toEqual([2])
     expect(searchCourses(rows, '東區').length).toBe(3)
     expect(searchCourses(rows, '  ')).toEqual([])
+  })
+  it('「或」：有任一個就算，可以和空白（都要有）一起用', () => {
+    expect(searchCourses(rows, '太極或烏克').map((c) => c.id)).toEqual([1, 3])
+    expect(searchCourses(rows, '東區 太極或手機').map((c) => c.id)).toEqual([1, 2])
+    expect(searchCourses(rows, '或').length).toBe(3)
+  })
+})
+
+describe('placeLabel', () => {
+  const p = (address: string | null, venue: string | null, district = '東區') => placeLabel({ address, venue, district })
+  it('有路名寫路名', () => {
+    expect(p('臺南市下營區中山路二段159號', '海墘本家')).toBe('中山路二段')
+    expect(p(null, '東區林森路一段 100 號')).toBe('林森路一段')
+  })
+  it('沒路名寫地點名稱，去掉括號、地址、區名', () => {
+    expect(p('臺南市左鎮區中正里171-3號', '左中社區關懷據點(中正里171-3 號)', '左鎮區')).toBe('左中社區關懷據點')
+    expect(p('臺南市六甲區六甲國中', '六甲國中 視聽教室', '六甲區')).toBe('六甲國中')
+    expect(p(null, '安南區南興國小樂齡中心', '安南區')).toBe('南興國小樂齡中心')
+    expect(p(null, '將軍區民老人文康活動中心', '將軍區')).toBe('將軍區民老人文康活動中心')
+    expect(p('臺南市龍崎區龍船里5鄰11號', '紫竹據點(拓點)龍崎區龍船里5鄰11號', '龍崎區')).toBe('紫竹據點')
+  })
+  it('地點太空泛寫里名', () => {
+    expect(p('臺南市大內區環湖里56號', '活動中心', '大內區')).toBe('環湖里')
+    expect(p('臺南市麻豆區南勢里168號', '中心本部(麻豆區南勢里168號)', '麻豆區')).toBe('南勢里')
+    expect(p(null, null)).toBeNull()
   })
 })

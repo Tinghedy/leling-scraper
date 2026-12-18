@@ -22,3 +22,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# FB 貼文原文（export_posts.py 產生）：含第三方個資，不能進 git
+posts.json

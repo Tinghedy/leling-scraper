@@ -44,6 +44,11 @@ MAX_PAGES = 80                     # 粉專最多往回翻幾頁（agentic-faceb
 GROUP_POSTS_PER_RUN = 50           # 社團沒有日期篩選，每次抓最新幾則
 WAIT_BETWEEN_CENTERS = (90, 240)   # 每間之間隨機等待幾秒（最小, 最大）
 
+# 安全模式（--safe）：FB 曾跳「可疑登入」時用。開看得到的瀏覽器慢慢捲，間隔拉長
+SAFE = "--safe" in sys.argv
+SAFE_WAIT_BETWEEN_CENTERS = (300, 600)
+SAFE_GROUP_POSTS = 30
+
 # 判定「課程貼文」的關鍵字：內文出現任一個就算
 COURSE_KEYWORDS = [
     "課程", "上課", "開課", "課表", "報名", "招生", "講座", "研習",
@@ -166,17 +171,23 @@ def fetch_one(cli: str, center: dict, state: dict) -> int:
 
     if is_group(center):
         # 社團沒有日期篩選：改抓最新 N 則，重複的在合併時去掉
+        n_group = SAFE_GROUP_POSTS if SAFE else GROUP_POSTS_PER_RUN
         cmd = [cli, "group", center["url"],
                "--sort", "recent",
-               "--limit", str(GROUP_POSTS_PER_RUN),
+               "--limit", str(n_group),
                "--output", str(out)]
-        log(f"抓取 {center['name']}（社團，最新 {GROUP_POSTS_PER_RUN} 則）")
+        if SAFE:
+            cmd += ["--headed", "--request-interval", "3,6"]
+        log(f"抓取 {center['name']}（社團，最新 {n_group} 則）")
     else:
         cmd = [cli, "fetch", center["url"],
                "--since", since,
                "--limit", str(MAX_POSTS_PER_CENTER),
                "--max-pages", str(MAX_PAGES),
                "--output", str(out)]
+        if SAFE:
+            # passive：真的開瀏覽器往下捲，像人在看，不直接連打 API
+            cmd += ["--mode", "passive", "--headed", "--scroll-pause", "3,7", "--max-scrolls", "60"]
         log(f"抓取 {center['name']}（{since} 之後）")
     proc = subprocess.run(cmd, capture_output=True, text=True)
     code = proc.returncode
@@ -462,7 +473,9 @@ def main() -> None:
         # 只抓指定中心，例如：python3 run_daily.py --only 東區
         idx = sys.argv.index("--only")
         keyword = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else ""
-        today_list = [c for c in centers if keyword and keyword in c["name"]]
+        # 可以用逗號指定多間：--only 玉井,龍崎,新營
+        keys = [k for k in keyword.split(",") if k]
+        today_list = [c for c in centers if any(k in c["name"] for k in keys)]
         if not today_list:
             sys.exit(f"centers.csv 裡找不到名稱包含「{keyword}」的中心。")
     else:
@@ -471,7 +484,16 @@ def main() -> None:
         log("沒有可抓的中心（全部都被標記為無法存取？請檢查 centers.csv 和 state.json）")
         return
 
-    log(f"===== 開始：今天抓 {len(today_list)} 間（清單共 {len(centers)} 間）=====")
+    if SAFE:
+        # 先確認登入；沒登入就停，不要讓每間都去撞登入頁
+        st = subprocess.run([cli, "status", "--json"], capture_output=True, text=True)
+        status = (json.loads(st.stdout or "{}") if st.stdout.strip().startswith("{") else {}).get("status")
+        if status not in ("logged_in", "ok"):
+            log(f"!! 登入狀態是 {status or '未知'}。請先在終端機執行：agentic-facebook login，自己登入完再重跑。")
+            return
+
+    log(f"===== 開始：今天抓 {len(today_list)} 間（清單共 {len(centers)} 間）"
+        + ("［安全模式］" if SAFE else "") + " =====")
     for i, c in enumerate(today_list):
         code = fetch_one(cli, c, state)
         if code == LOGIN_REQUIRED:
@@ -482,7 +504,7 @@ def main() -> None:
                 "並暫停幾天再抓。重複嘗試可能讓帳號被永久停用。")
             break
         if i < len(today_list) - 1:
-            wait = random.uniform(*WAIT_BETWEEN_CENTERS)
+            wait = random.uniform(*(SAFE_WAIT_BETWEEN_CENTERS if SAFE else WAIT_BETWEEN_CENTERS))
             log(f"  等待 {wait:.0f} 秒…")
             time.sleep(wait)
 

@@ -10,6 +10,11 @@
                                  anchors＝每區地圖泡泡放的位置（那區樂齡中心的座標，來自 centers.csv）
   web/public/data/tainan_map.json  行政區地圖（tainan_map.json 原樣複製）
 
+主題（domain）：data/topic_semantic.json 有這個課名就用它（依課名語意人工判讀的 10 類，「其他」存成 null），
+沒有才用 data/courses.json 原本的關鍵字結果。新抓到的課名要補進那個檔，不然會落回關鍵字分類。
+子議題（subtopic）：data/subtopic_semantic.json，主題底下再依課名語意分的小類（例如健康運動→舞蹈律動、健腦防失智），
+樹狀圖的小方塊用它；沒有的課名是 null（畫面上算「其他」）。
+
 用法：python3 export_web_data.py
 """
 
@@ -43,6 +48,14 @@ def district_anchors() -> dict[str, list[float]]:
 
 def main() -> None:
     rows = json.loads((BASE / "data" / "courses.json").read_text(encoding="utf-8"))
+    semantic_file = BASE / "data" / "topic_semantic.json"
+    semantic = json.loads(semantic_file.read_text(encoding="utf-8")) if semantic_file.exists() else {}
+    sub_file = BASE / "data" / "subtopic_semantic.json"
+    subtopics = json.loads(sub_file.read_text(encoding="utf-8")) if sub_file.exists() else {}
+    for r in rows:
+        label = semantic.get((r.get("course_name") or "").strip())
+        if label:
+            r["domain"] = None if label == "其他" else label
     merged = merge_courses(rows)
     coords_file = BASE / "data" / "venue_coords.json"
     coords = json.loads(coords_file.read_text(encoding="utf-8")) if coords_file.exists() else {}
@@ -50,6 +63,7 @@ def main() -> None:
     for i, c in enumerate(merged):
         geo = coords.get(f"{c['center']}|{c.get('venue') or ''}", {})
         courses.append({"id": i, **{k: c.get(k) for k in FIELDS},
+                        "subtopic": subtopics.get((c.get("course_name") or "").strip()),
                         "lat": geo.get("lat"), "lng": geo.get("lng"), "geo": geo.get("precision"),
                         "address": geo.get("address")})
     meta = {"updated": max((c.get("post_date") or "" for c in rows), default=""), "neighbors": NEIGHBORS,
